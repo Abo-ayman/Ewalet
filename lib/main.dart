@@ -2116,7 +2116,177 @@ Future<_TransferResult?> _showTransferAmountSheet(
   );
 }
 
-/// نافذة تأكيد الإرسال: لا يتم تعديل الرصيد أو إنشاء الحوالة قبل الموافقة.
+/// نافذة تأكيد العملية وفق التصميم المعتمد.
+class ConfirmTransactionDialog extends StatelessWidget {
+  const ConfirmTransactionDialog({
+    super.key,
+    required this.amount,
+    required this.currency,
+    required this.accountName,
+    this.onConfirm,
+    this.onCancel,
+  });
+
+  final String amount;
+  final String currency;
+  final String accountName;
+  final VoidCallback? onConfirm;
+  final VoidCallback? onCancel;
+
+  static const Color _dialogBg = Color(0xFF181D2A);
+  static const Color _detailsBg = Color(0xFF2D3142);
+  static const Color _primary = Color(0xFF627FCB);
+  static const Color _textPrimary = Color(0xFFF2F3F5);
+  static const Color _textSecondary = Color(0xFFD6D8DE);
+  static const Color _outline = Color(0xFFC9CBD2);
+
+  static Future<bool?> show(
+    BuildContext context, {
+    required String amount,
+    required String currency,
+    required String accountName,
+  }) {
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black.withOpacity(0.7),
+      builder: (ctx) => ConfirmTransactionDialog(
+        amount: amount,
+        currency: currency,
+        accountName: accountName,
+        onConfirm: () => Navigator.of(ctx).pop(true),
+        onCancel: () => Navigator.of(ctx).pop(false),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Dialog(
+        backgroundColor: _dialogBg,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 18),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'تأكيد العملية',
+                style: TextStyle(
+                  color: _textPrimary,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 28),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 18,
+                ),
+                decoration: BoxDecoration(
+                  color: _detailsBg,
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _ConfirmDetailRow(label: 'المبلغ:', value: amount),
+                    const SizedBox(height: 14),
+                    _ConfirmDetailRow(label: 'العملة:', value: currency),
+                    const SizedBox(height: 14),
+                    _ConfirmDetailRow(label: 'اسم الحساب:', value: accountName),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 28),
+              SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton(
+                  onPressed: onConfirm,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _primary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                  ),
+                  child: const Text(
+                    'تأكيد',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: OutlinedButton(
+                  onPressed: onCancel,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: _textSecondary,
+                    side: const BorderSide(color: _outline, width: 1.2),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                  ),
+                  child: const Text(
+                    'إلغاء',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ConfirmDetailRow extends StatelessWidget {
+  const _ConfirmDetailRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            color: ConfirmTransactionDialog._textPrimary,
+            fontSize: 18,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Text(
+            value,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: ConfirmTransactionDialog._textSecondary,
+              fontSize: 18,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// يعرض نافذة التأكيد ويعيد true فقط عند موافقة المستخدم.
 Future<bool> _showSendConfirmation(
   BuildContext context, {
   required String name,
@@ -2124,86 +2294,235 @@ Future<bool> _showSendConfirmation(
   required String currency,
   required String note,
 }) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    barrierDismissible: false,
-    builder: (dialogContext) => Directionality(
-      textDirection: TextDirection.rtl,
-      child: AlertDialog(
-        backgroundColor: kDialogBg,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: Colors.white12),
-        ),
-        title: Center(child: Text('تأكيد التحويل', style: ts(20))),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('هل أنت متأكد من إرسال المبلغ التالي؟',
-                textAlign: TextAlign.center,
-                style: ts(14, color: Colors.white70)),
-            const SizedBox(height: 20),
-            _confirmationRow('إلى', name),
-            const SizedBox(height: 12),
-            _confirmationRow('المبلغ', amountLabel(amount, currency)),
-            if (note.trim().isNotEmpty) ...[
-              const SizedBox(height: 12),
-              _confirmationRow('ملاحظة', note.trim()),
-            ],
-          ],
-        ),
-        actionsAlignment: MainAxisAlignment.spaceBetween,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('إلغاء', style: ts(15, color: Colors.white70)),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: kAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 11),
-            ),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('تأكيد الإرسال', style: ts(15)),
-          ),
-        ],
-      ),
-    ),
+  final currencyName = currency == 'USD' ? 'دولار أمريكي' : 'ليرة سورية';
+  final confirmed = await ConfirmTransactionDialog.show(
+    context,
+    amount: money(amount),
+    currency: currencyName,
+    accountName: name,
   );
   return confirmed == true;
 }
 
-Widget _confirmationRow(String label, String value) {
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-    decoration: BoxDecoration(
-      color: kGlassStrong,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Row(
-      children: [
-        Text(label, style: ts(14, color: Colors.white70)),
-        const Spacer(),
-        Flexible(
-          child: Text(value,
-              textAlign: TextAlign.left,
-              style: ts(14),
-              overflow: TextOverflow.ellipsis),
+/// شاشة نجاح التحويل وفق التصميم المعتمد.
+class TransferSuccessScreen extends StatelessWidget {
+  const TransferSuccessScreen({
+    super.key,
+    required this.recipientName,
+    required this.amount,
+    required this.currencySymbol,
+    this.note,
+    this.onShareReceipt,
+    this.onBack,
+  });
+
+  final String recipientName;
+  final String amount;
+  final String currencySymbol;
+  final String? note;
+  final VoidCallback? onShareReceipt;
+  final VoidCallback? onBack;
+
+  static const Color _bg = Color(0xFF1C1F2E);
+  static const Color _cardBg = Color(0xFF2A3247);
+  static const Color _cardBorder = Color(0xFF3A4258);
+  static const Color _successFill = Color(0xFF233640);
+  static const Color _successAccent = Color(0xFF1F6B60);
+  static const Color _primary = Color(0xFF6380CC);
+  static const Color _textPrimary = Color(0xFFF2F3F5);
+  static const Color _textSecondary = Color(0xFFDADCE2);
+
+  @override
+  Widget build(BuildContext context) {
+    final hasNote = note != null && note!.trim().isNotEmpty;
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: _bg,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Column(
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: IconButton(
+                    onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                    color: _textPrimary,
+                    iconSize: 26,
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 24),
+                        const _TransferSuccessBadge(
+                          fill: _successFill,
+                          accent: _successAccent,
+                        ),
+                        const SizedBox(height: 36),
+                        const Text(
+                          'نجحت!',
+                          style: TextStyle(
+                            color: _textPrimary,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'تم إرسال الحوالة بنجاح!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: _textPrimary,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 44),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.fromLTRB(22, 26, 22, 30),
+                          decoration: BoxDecoration(
+                            color: _cardBg,
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: _cardBorder),
+                          ),
+                          child: Column(
+                            children: [
+                              _TransferSuccessInfoRow(
+                                label: 'اسم المستلم:',
+                                value: recipientName,
+                                valueBold: true,
+                              ),
+                              const SizedBox(height: 40),
+                              _TransferSuccessInfoRow(
+                                label: 'المبلغ:',
+                                value: '$currencySymbol $amount',
+                                valueBold: true,
+                                ltrValue: true,
+                              ),
+                              if (hasNote) ...[
+                                const SizedBox(height: 40),
+                                _TransferSuccessInfoRow(
+                                  label: 'الملاحظة:',
+                                  value: note!,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 24, top: 8),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 60,
+                    child: ElevatedButton(
+                      onPressed: onShareReceipt,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _primary,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                      ),
+                      child: const Text(
+                        'مشاركة الإيصال',
+                        style: TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
-/// يعرض شريط "تمت العملية بنجاح" الأخضر بنفس تصميم الإشعار المرجعي —
-/// يطفو أعلى الشريط السفلي وزر QR بدل نافذة منتصف الشاشة.
-void _showSuccessBanner(BuildContext context, {required bool incoming}) {
+class _TransferSuccessBadge extends StatelessWidget {
+  const _TransferSuccessBadge({required this.fill, required this.accent});
+
+  final Color fill;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 150,
+      height: 150,
+      decoration: BoxDecoration(
+        color: fill,
+        shape: BoxShape.circle,
+        border: Border.all(color: accent, width: 2),
+      ),
+      child: Icon(Icons.check_rounded, color: accent, size: 100),
+    );
+  }
+}
+
+class _TransferSuccessInfoRow extends StatelessWidget {
+  const _TransferSuccessInfoRow({
+    required this.label,
+    required this.value,
+    this.valueBold = false,
+    this.ltrValue = false,
+  });
+
+  final String label;
+  final String value;
+  final bool valueBold;
+  final bool ltrValue;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            color: TransferSuccessScreen._textPrimary,
+            fontSize: 18,
+          ),
+        ),
+        const SizedBox(width: 24),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.left,
+            textDirection: ltrValue ? TextDirection.ltr : null,
+            style: TextStyle(
+              color: TransferSuccessScreen._textSecondary,
+              fontSize: 18,
+              height: 1.5,
+              fontWeight: valueBold ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TransferSuccessInfoBadgeUnused {}
+
+/// إشعار الاستقبال يبقى منفصلاً؛ شاشة النجاح التي طلبها المستخدم خاصة بالإرسال.
+void _showReceiveSuccessBanner(BuildContext context) {
   final messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(
@@ -2214,15 +2533,9 @@ void _showSuccessBanner(BuildContext context, {required bool incoming}) {
       duration: const Duration(seconds: 2),
       margin: const EdgeInsets.fromLTRB(20, 0, 20, 90),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       content: Row(
         children: [
-          Expanded(
-            child: Text(
-              incoming ? 'تم الاستقبال بنجاح' : 'تمت العملية بنجاح',
-              style: ts(15),
-            ),
-          ),
+          Expanded(child: Text('تم الاستقبال بنجاح', style: ts(15))),
           const SizedBox(width: 10),
           const Icon(Icons.check_circle_rounded, color: Colors.white, size: 22),
         ],
@@ -2511,7 +2824,597 @@ Future<void> startTransferFlow(
     return;
   }
 
-  _showSuccessBanner(context, incoming: incoming);
+  if (incoming) {
+    _showReceiveSuccessBanner(context);
+    return;
+  }
+
+  final completedTransfer = w.transfers.first;
+  final currencySymbol = result.currency == 'USD' ? r'
+}
+
+// ─────────────────────────────────────────────
+// ماسح الباركود / QR
+// ─────────────────────────────────────────────
+class ScannerPage extends StatefulWidget {
+  const ScannerPage({super.key});
+
+  @override
+  State<ScannerPage> createState() => _ScannerPageState();
+}
+
+class _ScannerPageState extends State<ScannerPage> {
+  final controller = MobileScannerController();
+  bool handled = false;
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        title: Text('مسح الباركود', style: ts(18)),
+      ),
+      extendBodyBehindAppBar: true,
+      body: Stack(
+        children: [
+          MobileScanner(
+            controller: controller,
+            onDetect: (capture) {
+              if (handled) return;
+              final code =
+                  capture.barcodes.isEmpty ? null : capture.barcodes.first.rawValue;
+              if (code == null || code.isEmpty) return;
+              handled = true;
+              Navigator.pop(context, code);
+            },
+          ),
+          Center(
+            child: IgnorePointer(
+              child: Container(
+                width: 250,
+                height: 250,
+                decoration: BoxDecoration(
+                  border: Border.all(color: kAccent, width: 3),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<void> openScanner(BuildContext context, WalletState w) async {
+  final code = await Navigator.of(context).push<String>(
+    MaterialPageRoute(builder: (_) => const ScannerPage()),
+  );
+  if (code == null || !context.mounted) return;
+
+  final go = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: kDialogBg,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      title: Text('تم مسح الرمز', style: ts(20)),
+      content: Text(code,
+          style: ts(16, color: kAccent), textDirection: TextDirection.ltr),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text('إغلاق', style: ts(16, color: Colors.white70)),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text('تحويل', style: ts(16, color: kAccent)),
+        ),
+      ],
+    ),
+  );
+  if (go == true && context.mounted) {
+    await startSendFlow(context, w, presetName: code);
+  }
+}
+
+// ─────────────────────────────────────────────
+// شريط التنقل السفلي + زر QR العائم
+// ─────────────────────────────────────────────
+class BottomNav extends StatelessWidget {
+  final int index;
+  final ValueChanged<int> onTap;
+  final VoidCallback onScan;
+
+  const BottomNav({
+    super.key,
+    required this.index,
+    required this.onTap,
+    required this.onScan,
+  });
+
+  Widget _item(int i, IconData icon, String label) {
+    final sel = index == i;
+    final color = sel ? kAccent : Colors.white;
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => onTap(i),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(height: 4),
+            Text(label, style: ts(13, color: color)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 100,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
+        children: [
+          Container(
+            height: 68.4, // 72 أنحف 5٪
+            decoration: BoxDecoration(
+              color: kNavBg,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: kBg, width: 4),
+            ),
+            child: Row(
+              children: [
+                _item(0, Icons.home_rounded, 'الرئيسية'),
+                _item(1, Icons.monetization_on_outlined, 'التحويلات'),
+                const SizedBox(width: 88),
+                _item(2, Icons.credit_card_rounded, 'الخدمات'),
+                _item(3, Icons.person_outline_rounded, 'حسابي'),
+              ],
+            ),
+          ),
+          Positioned(
+            top: 0,
+            child: GestureDetector(
+              onTap: onScan,
+              child: Container(
+                width: 80, // 72 + حافة 4 من كل جهة
+                height: 80,
+                decoration: BoxDecoration(
+                  color: kAccent,
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(color: kBg, width: 4),
+                ),
+                child: const Icon(Icons.qr_code_scanner_rounded,
+                    color: Colors.white, size: 38),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// صفحات مؤقتة (الخدمات / حسابي)
+// ─────────────────────────────────────────────
+class PlaceholderPage extends StatelessWidget {
+  final IconData icon;
+  final String title;
+
+  const PlaceholderPage({super.key, required this.icon, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 64, color: Colors.white54),
+          const SizedBox(height: 12),
+          Text(title, style: ts(20)),
+          const SizedBox(height: 6),
+          Text('قريباً…', style: ts(14, color: Colors.white54)),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// حسابي — اسم صاحب الحساب (يظهر في الإيصالات)
+// ─────────────────────────────────────────────
+class AccountPage extends StatelessWidget {
+  final WalletState wallet;
+  const AccountPage({super.key, required this.wallet});
+
+  void _soon(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('قريباً (نسخة تجريبية)', style: ts(14))),
+    );
+  }
+
+  Future<void> _editName(BuildContext context) async {
+    final ctrl = TextEditingController(text: wallet.ownerName);
+    final result = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+          decoration: const BoxDecoration(
+            color: kDialogBg,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 44,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 18),
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                Text('تعديل اسم الحساب', style: ts(14, color: Colors.white70)),
+                const SizedBox(height: 4),
+                Text('يظهر في الإيصالات كاسم المرسل أو المستلم',
+                    style: ts(12, color: Colors.white54)),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: ctrl,
+                  autofocus: true,
+                  textAlign: TextAlign.center,
+                  keyboardType: TextInputType.name,
+                  style: ts(20),
+                  onSubmitted: (v) => Navigator.pop(context, v),
+                  decoration: InputDecoration(
+                    hintText: 'اكتب الاسم الكامل',
+                    hintStyle: ts(20, color: Colors.white54),
+                    border: InputBorder.none,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: kAccent,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    onPressed: () => Navigator.pop(context, ctrl.text),
+                    child: Text('حفظ', style: ts(18)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (result != null && result.trim().isNotEmpty) {
+      wallet.setOwnerName(result);
+    }
+  }
+
+  Future<void> _copyAccountNumber(BuildContext context, String number) async {
+    await Clipboard.setData(ClipboardData(text: number.replaceAll(' ', '')));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('تم نسخ رقم الحساب', style: ts(14))),
+    );
+  }
+
+  Future<void> _logout(BuildContext context) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: kDialogBg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('تسجيل الخروج', style: ts(18)),
+        content: Text('هل تريد تسجيل الخروج من حسابك؟',
+            style: ts(14, color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text('إلغاء', style: ts(15, color: Colors.white70)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text('تسجيل الخروج', style: ts(15, color: kSendRed)),
+          ),
+        ],
+      ),
+    );
+    if (confirm == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تم تسجيل الخروج (نسخة تجريبية)', style: ts(14))),
+      );
+    }
+  }
+
+  /// صف قائمة بسيط: نص على اليمين، أيقونة على اليسار — بنفس تصميم المرجع
+  Widget _menuRow(
+    BuildContext context, {
+    required String label,
+    required IconData icon,
+    required VoidCallback onTap,
+    Color? iconColor,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: kGlass,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+            child: Row(
+              children: [
+                Text(label, style: ts(16)),
+                const Spacer(),
+                Icon(icon, color: iconColor ?? kAccent, size: 22),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final last4 = wallet.ownAcct;
+    final fullAcct = fullAccountNumber(last4);
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 130),
+      children: [
+        // الصورة + الاسم (اضغط مطولاً لتعديله) + رقم الحساب (اضغط لنسخه)
+        Center(
+          child: Column(
+            children: [
+              Container(
+                width: 120,
+                height: 120,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: kAccent.withOpacity(0.18),
+                ),
+                child: Icon(Icons.person_rounded,
+                    color: kAccent.withOpacity(0.9), size: 64),
+              ),
+              const SizedBox(height: 14),
+              GestureDetector(
+                onLongPress: () => _editName(context),
+                child: Text(
+                  wallet.ownerName.isEmpty ? 'حسابي' : wallet.ownerName,
+                  style: ts(20),
+                ),
+              ),
+              const SizedBox(height: 8),
+              GestureDetector(
+                onTap: () => _copyAccountNumber(context, fullAcct),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(fullAcct,
+                        style: ts(15, color: Colors.white70),
+                        textDirection: TextDirection.ltr),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.copy_rounded,
+                        color: Colors.white54, size: 16),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 26),
+
+        // معلومات وإعدادات الحساب
+        _menuRow(
+          context,
+          label: 'توثيق الحساب',
+          icon: Icons.verified_rounded,
+          iconColor: wallet.verified ? kAccent : Colors.white38,
+          onTap: () {
+            wallet.toggleVerified();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  wallet.verified ? 'تم تفعيل التوثيق' : 'تم إلغاء التوثيق',
+                  style: ts(14),
+                ),
+              ),
+            );
+          },
+        ),
+        _menuRow(
+          context,
+          label: 'معلومات الحساب',
+          icon: Icons.account_circle_outlined,
+          onTap: () => _soon(context),
+        ),
+        _menuRow(
+          context,
+          label: 'إعدادات التحويل',
+          icon: Icons.sync_alt_rounded,
+          onTap: () => _soon(context),
+        ),
+        _menuRow(
+          context,
+          label: 'إعدادات الأمان',
+          icon: Icons.shield_rounded,
+          onTap: () => _soon(context),
+        ),
+        _menuRow(
+          context,
+          label: 'الأجهزة المرتبطة',
+          icon: Icons.devices_rounded,
+          onTap: () => _soon(context),
+        ),
+
+        const SizedBox(height: 6),
+
+        // إعدادات التطبيق
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Material(
+            color: kGlass,
+            borderRadius: BorderRadius.circular(18),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: () => _soon(context),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+                child: Row(
+                  children: [
+                    const Icon(Icons.language_rounded, color: kAccent, size: 22),
+                    const SizedBox(width: 10),
+                    Text('اللغة', style: ts(16)),
+                    const Spacer(),
+                    const Icon(Icons.expand_more_rounded,
+                        color: Colors.white54, size: 22),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            decoration: BoxDecoration(
+              color: kGlass,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.nightlight_round, color: kAccent, size: 22),
+                const SizedBox(width: 10),
+                Text('الثيم', style: ts(16)),
+                const Spacer(),
+                Switch(
+                  value: true,
+                  activeColor: kAccent,
+                  onChanged: (_) => _soon(context),
+                ),
+              ],
+            ),
+          ),
+        ),
+        _menuRow(
+          context,
+          label: 'الشروط والأحكام',
+          icon: Icons.policy_outlined,
+          onTap: () => _soon(context),
+        ),
+        _menuRow(
+          context,
+          label: 'خدمة العملاء',
+          icon: Icons.headset_mic_rounded,
+          onTap: () => _soon(context),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+            decoration: BoxDecoration(
+              color: kGlass,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.hub_rounded, color: kAccent, size: 22),
+                const SizedBox(width: 10),
+                Text('رقم الإصدار', style: ts(16)),
+                const Spacer(),
+                Text('v 1.0.0',
+                    style: ts(14, color: Colors.white54),
+                    textDirection: TextDirection.ltr),
+              ],
+            ),
+          ),
+        ),
+        _menuRow(
+          context,
+          label: 'تسجيل الخروج',
+          icon: Icons.logout_rounded,
+          onTap: () => _logout(context),
+        ),
+
+        const SizedBox(height: 26),
+        Center(
+          child: Column(
+            children: [
+              Text('POWERED BY',
+                  style: ts(12, color: Colors.white38).copyWith(
+                      letterSpacing: 2, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 10),
+              Opacity(
+                opacity: 0.35,
+                child: Image.asset(
+                  'assets/images/logo_watermark.png',
+                  width: 90,
+                  height: 90,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+ : 'ل.س';
+  if (!context.mounted) return;
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => TransferSuccessScreen(
+        recipientName: name.trim(),
+        amount: money(amount),
+        currencySymbol: currencySymbol,
+        note: result.note,
+        onShareReceipt: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ReceiptPage(
+                t: completedTransfer,
+                ownerName: w.ownerName,
+                ownAcct: w.ownAcct,
+              ),
+            ),
+          );
+        },
+      ),
+    ),
+  );
 }
 
 // ─────────────────────────────────────────────
