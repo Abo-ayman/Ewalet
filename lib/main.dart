@@ -1846,7 +1846,9 @@ class _BottomInputSheetState extends State<_BottomInputSheet> {
   }
 }
 
-/// نتيجة شيت "تحويل أموال" (المبلغ + الملاحظة + العملة المختارة داخل الشيت)
+enum Currency { syp, usd }
+
+/// نتيجة نافذة تحويل الأموال.
 class _TransferResult {
   final double amount;
   final String note;
@@ -1854,118 +1856,25 @@ class _TransferResult {
   _TransferResult(this.amount, this.note, this.currency);
 }
 
-/// شيت "تحويل أموال" — يظهر بعد بطاقة معلومات الحساب مباشرة: يستعرض الطرف
-/// الآخر (اسم + رقم حساب مقنّع)، ثم اختيار العملة، ثم المبلغ المحوَّل،
-/// ثم ملاحظة اختيارية، وأخيراً زر إرسال/استقبال.
-/// عجلة عملات أفقية: تُسحب يميناً/يساراً بالإصبع، والعملة المختارة تبقى
-/// دائماً في المنتصف (مكبّرة وبلون مميز)، بينما تظهر البقية أصغر وأخفت جانبياً.
-class _CurrencyPicker extends StatefulWidget {
-  final List<MapEntry<String, String>> items; // code -> label
-  final String value;
-  final ValueChanged<String> onChanged;
-
-  const _CurrencyPicker({
-    required this.items,
-    required this.value,
-    required this.onChanged,
-  });
-
-  @override
-  State<_CurrencyPicker> createState() => _CurrencyPickerState();
-}
-
-class _CurrencyPickerState extends State<_CurrencyPicker> {
-  late final PageController _controller;
-  late int _index;
-
-  @override
-  void initState() {
-    super.initState();
-    _index = widget.items.indexWhere((e) => e.key == widget.value);
-    if (_index < 0) _index = 0;
-    _controller = PageController(viewportFraction: 0.36, initialPage: _index);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _select(int i) {
-    if (i == _index) {
-      _controller.animateToPage(i,
-          duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
-      return;
-    }
-    HapticFeedback.selectionClick();
-    setState(() => _index = i);
-    widget.onChanged(widget.items[i].key);
-    _controller.animateToPage(i,
-        duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 60,
-      child: PageView.builder(
-        controller: _controller,
-        itemCount: widget.items.length,
-        onPageChanged: (i) {
-          if (i == _index) return;
-          HapticFeedback.selectionClick();
-          setState(() => _index = i);
-          widget.onChanged(widget.items[i].key);
-        },
-        itemBuilder: (context, i) {
-          return AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) {
-              var page = _index.toDouble();
-              if (_controller.position.haveDimensions) {
-                page = _controller.page ?? _index.toDouble();
-              }
-              final diff = (page - i).abs().clamp(0.0, 1.0);
-              final scale = 1.0 - diff * 0.28;
-              final opacity = 1.0 - diff * 0.65;
-              return Center(
-                child: Opacity(
-                  opacity: opacity.clamp(0.35, 1.0),
-                  child: Transform.scale(scale: scale, child: child),
-                ),
-              );
-            },
-            child: GestureDetector(
-              onTap: () => _select(i),
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: BoxDecoration(
-                  color: i == _index ? kAccent : kGlassStrong,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                alignment: Alignment.center,
-                child: Text(widget.items[i].value, style: ts(16)),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
+const _transferBg = Color(0xFF1C1F2E);
+const _transferField = Color(0xFF2E3142);
+const _transferPrimary = Color(0xFF627ECB);
+const _transferAvatarBg = Color(0xFF262E48);
+const _transferMuted = Color(0xFF9A9CA8);
 
 class _TransferAmountSheet extends StatefulWidget {
-  final String name;
-  final bool incoming;
+  final String recipientName;
+  final String lastDigits;
   final String initialCurrency;
-  final bool? verifiedOverride;
+  final bool incoming;
+  final VoidCallback? onInfo;
 
   const _TransferAmountSheet({
-    required this.name,
-    required this.incoming,
+    required this.recipientName,
+    required this.lastDigits,
     required this.initialCurrency,
-    this.verifiedOverride,
+    required this.incoming,
+    this.onInfo,
   });
 
   @override
@@ -1973,166 +1882,214 @@ class _TransferAmountSheet extends StatefulWidget {
 }
 
 class _TransferAmountSheetState extends State<_TransferAmountSheet> {
-  final amountCtrl = TextEditingController();
-  final noteCtrl = TextEditingController();
-  late String currency = widget.initialCurrency;
+  final _amount = TextEditingController();
+  final _note = TextEditingController();
+  late Currency _currency =
+      widget.initialCurrency == 'USD' ? Currency.usd : Currency.syp;
+  String? _error;
 
   @override
   void dispose() {
-    amountCtrl.dispose();
-    noteCtrl.dispose();
+    _amount.dispose();
+    _note.dispose();
     super.dispose();
   }
 
-  Widget _box(String hint, TextEditingController c, {TextInputType? kb}) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: kGlassStrong,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: TextField(
-        controller: c,
-        keyboardType: kb,
-        style: ts(16),
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: ts(16, color: Colors.white54),
-          border: InputBorder.none,
-        ),
-      ),
-    );
-  }
-
-  void _submit() {
-    final amount = double.tryParse(toEnglishDigits(amountCtrl.text.trim())) ?? 0;
+  void _send() {
+    final value =
+        double.tryParse(toEnglishDigits(_amount.text.trim()));
+    if (value == null || value <= 0 || value.isNaN) {
+      setState(() => _error = 'أدخل مبلغاً صحيحاً');
+      return;
+    }
     Navigator.pop(
       context,
-      _TransferResult(amount, noteCtrl.text.trim(), currency),
+      _TransferResult(
+        value,
+        _note.text.trim(),
+        _currency == Currency.syp ? 'SYP' : 'USD',
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    // بيانات وهمية ثابتة لنفس الاسم (نفس المنطق المستخدم في بطاقة معلومات الحساب)
-    final hash = widget.name.trim().hashCode.abs();
-    final last4 = (1000 + hash % 9000).toString();
-    final isVerified = widget.verifiedOverride ?? hash.isEven;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-        decoration: const BoxDecoration(
-          color: kDialogBg,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 18),
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                ),
-                Center(
-                  child: Text(
-                    widget.incoming ? 'استقبال أموال' : 'تحويل أموال',
-                    style: ts(20),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Center(
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 84,
-                        height: 84,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: kGlassStrong,
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Padding(
+        padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _text('تحويل أموال', 18, bold: true),
+                        IconButton.filled(
+                          onPressed: widget.onInfo,
+                          icon: const Icon(Icons.info_outline),
+                          style: IconButton.styleFrom(
+                            backgroundColor: _transferField,
+                            disabledBackgroundColor: _transferField,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
                         ),
-                        child: const Icon(Icons.person_rounded,
-                            color: Colors.white, size: 46),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(widget.name, style: ts(19)),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (isVerified) ...[
-                            const Icon(Icons.verified_rounded,
-                                color: kAccent, size: 16),
-                            const SizedBox(width: 6),
-                          ],
-                          Text('**** **** **** $last4',
-                              style: ts(15, color: Colors.white70),
-                              textDirection: TextDirection.ltr),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 22),
-                _CurrencyPicker(
-                  items: const [
-                    MapEntry('SYP', 'ليرة سورية'),
-                    MapEntry('USD', 'دولار أمريكي'),
-                  ],
-                  value: currency,
-                  onChanged: (v) => setState(() => currency = v),
-                ),
-                const SizedBox(height: 22),
-                Text('المبلغ المحول', style: ts(15, color: Colors.white70)),
-                const SizedBox(height: 8),
-                _box(
-                  'أدخل المبلغ',
-                  amountCtrl,
-                  kb: const TextInputType.numberWithOptions(decimal: true),
-                ),
-                const SizedBox(height: 18),
-                Text('ملاحظة', style: ts(15, color: Colors.white70)),
-                const SizedBox(height: 8),
-                _box('اكتب ملاحظة', noteCtrl),
-                const SizedBox(height: 22),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: kAccent,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    const Center(
+                      child: CircleAvatar(
+                        radius: 35,
+                        backgroundColor: _transferAvatarBg,
+                        child: Icon(Icons.person,
+                            size: 44, color: _transferPrimary),
                       ),
                     ),
-                    onPressed: _submit,
-                    child: Text(widget.incoming ? 'استقبال' : 'إرسال',
-                        style: ts(18)),
-                  ),
+                    const SizedBox(height: 12),
+                    Center(
+                        child: _text(widget.recipientName, 17, bold: true)),
+                    const SizedBox(height: 8),
+                    Center(
+                      child: Text(
+                        '**** **** **** ${widget.lastDigits}',
+                        textDirection: TextDirection.ltr,
+                        style: const TextStyle(
+                            color: _transferMuted, fontSize: 15),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        _currencyButton('ليرة سورية', Currency.syp),
+                        const SizedBox(width: 10),
+                        _currencyButton('دولار أمريكي', Currency.usd),
+                      ],
+                    ),
+                    const SizedBox(height: 22),
+                    _text('المبلغ المحول', 15, bold: true),
+                    const SizedBox(height: 8),
+                    _input(
+                      _amount,
+                      'أدخل المبلغ',
+                      keyboard: const TextInputType.numberWithOptions(
+                          decimal: true),
+                      formatters: [
+                        FilteringTextInputFormatter.allow(
+                            RegExp(r'[0-9٠-٩۰-۹.]')),
+                      ],
+                    ),
+                    const SizedBox(height: 22),
+                    _text('ملاحظة', 15, bold: true),
+                    const SizedBox(height: 8),
+                    _input(_note, 'اكتب ملاحظة', lines: 4),
+                    if (_error != null) ...[
+                      const SizedBox(height: 10),
+                      Text(_error!,
+                          style:
+                              const TextStyle(color: Colors.redAccent)),
+                    ],
+                  ],
                 ),
-              ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+              child: SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: FilledButton(
+                  onPressed: _send,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _transferPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: _text(
+                      widget.incoming ? 'استقبال' : 'إرسال',
+                      17,
+                      bold: true),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _text(String value, double size, {bool bold = false}) => Text(
+        value,
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: size,
+          fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+        ),
+      );
+
+  Widget _currencyButton(String label, Currency value) {
+    final selected = _currency == value;
+    return Expanded(
+      child: SizedBox(
+        height: 48,
+        child: TextButton(
+          onPressed: () => setState(() => _currency = value),
+          style: TextButton.styleFrom(
+            backgroundColor:
+                selected ? _transferPrimary : _transferField,
+            foregroundColor:
+                selected ? Colors.white : _transferMuted,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
           ),
+          child: Text(label,
+              style: const TextStyle(
+                  fontSize: 15, fontWeight: FontWeight.w700)),
+        ),
+      ),
+    );
+  }
+
+  Widget _input(
+    TextEditingController controller,
+    String hint, {
+    int lines = 1,
+    TextInputType? keyboard,
+    List<TextInputFormatter>? formatters,
+  }) {
+    return TextField(
+      controller: controller,
+      maxLines: lines,
+      keyboardType: keyboard,
+      inputFormatters: formatters,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(color: _transferMuted),
+        filled: true,
+        fillColor: _transferField,
+        contentPadding: const EdgeInsets.all(16),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
         ),
       ),
     );
   }
 }
 
-/// يفتح شيت "تحويل أموال" ويرجع النتيجة (المبلغ + الملاحظة + العملة)، أو null عند الإلغاء
+/// يعرض نافذة إدخال المبلغ بالتصميم المعتمد ويرجع النتيجة أو null عند الإلغاء.
 Future<_TransferResult?> _showTransferAmountSheet(
   BuildContext context, {
   required String name,
@@ -2140,15 +2097,21 @@ Future<_TransferResult?> _showTransferAmountSheet(
   required String initialCurrency,
   bool? verifiedOverride,
 }) {
+  final hash = name.trim().hashCode.abs();
+  final lastDigits = (1000 + hash % 9000).toString();
   return showModalBottomSheet<_TransferResult>(
     context: context,
-    backgroundColor: Colors.transparent,
     isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: _transferBg,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
     builder: (_) => _TransferAmountSheet(
-      name: name,
-      incoming: incoming,
+      recipientName: name,
+      lastDigits: lastDigits,
       initialCurrency: initialCurrency,
-      verifiedOverride: verifiedOverride,
+      incoming: incoming,
     ),
   );
 }
