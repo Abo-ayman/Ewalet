@@ -2828,7 +2828,31 @@ Future<void> startTransferFlow(
   }
 
   final completedTransfer = w.transfers.first;
-  final currencySymbol = result.currency == 'USD' ? r'
+  final currencySymbol = result.currency == 'USD'
+      ? String.fromCharCode(36)
+      : 'ل.س';
+  if (!context.mounted) return;
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => TransferSuccessScreen(
+        recipientName: name.trim(),
+        amount: money(amount),
+        currencySymbol: currencySymbol,
+        note: result.note,
+        onShareReceipt: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ReceiptPage(
+                t: completedTransfer,
+                ownerName: w.ownerName,
+                ownAcct: w.ownAcct,
+              ),
+            ),
+          );
+        },
+      ),
+    ),
+  );
 }
 
 // ─────────────────────────────────────────────
