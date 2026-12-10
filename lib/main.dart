@@ -2088,9 +2088,8 @@ class _TransferAmountSheetState extends State<_TransferAmountSheet> {
                 const SizedBox(height: 22),
                 _CurrencyPicker(
                   items: const [
-                    MapEntry('SYP', 'سوري'),
-                    MapEntry('USD', 'دولار'),
-                    MapEntry('EUR', 'يورو'),
+                    MapEntry('SYP', 'ليرة سورية'),
+                    MapEntry('USD', 'دولار أمريكي'),
                   ],
                   value: currency,
                   onChanged: (v) => setState(() => currency = v),
@@ -2150,6 +2149,91 @@ Future<_TransferResult?> _showTransferAmountSheet(
       incoming: incoming,
       initialCurrency: initialCurrency,
       verifiedOverride: verifiedOverride,
+    ),
+  );
+}
+
+/// نافذة تأكيد الإرسال: لا يتم تعديل الرصيد أو إنشاء الحوالة قبل الموافقة.
+Future<bool> _showSendConfirmation(
+  BuildContext context, {
+  required String name,
+  required double amount,
+  required String currency,
+  required String note,
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) => Directionality(
+      textDirection: TextDirection.rtl,
+      child: AlertDialog(
+        backgroundColor: kDialogBg,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: Colors.white12),
+        ),
+        title: Center(child: Text('تأكيد التحويل', style: ts(20))),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('هل أنت متأكد من إرسال المبلغ التالي؟',
+                textAlign: TextAlign.center,
+                style: ts(14, color: Colors.white70)),
+            const SizedBox(height: 20),
+            _confirmationRow('إلى', name),
+            const SizedBox(height: 12),
+            _confirmationRow('المبلغ', amountLabel(amount, currency)),
+            if (note.trim().isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _confirmationRow('ملاحظة', note.trim()),
+            ],
+          ],
+        ),
+        actionsAlignment: MainAxisAlignment.spaceBetween,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text('إلغاء', style: ts(15, color: Colors.white70)),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: kAccent,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 11),
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text('تأكيد الإرسال', style: ts(15)),
+          ),
+        ],
+      ),
+    ),
+  );
+  return confirmed == true;
+}
+
+Widget _confirmationRow(String label, String value) {
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+    decoration: BoxDecoration(
+      color: kGlassStrong,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Row(
+      children: [
+        Text(label, style: ts(14, color: Colors.white70)),
+        const Spacer(),
+        Flexible(
+          child: Text(value,
+              textAlign: TextAlign.left,
+              style: ts(14),
+              overflow: TextOverflow.ellipsis),
+        ),
+      ],
     ),
   );
 }
@@ -2424,12 +2508,36 @@ Future<void> startTransferFlow(
     context,
     name: name.trim(),
     incoming: incoming,
-    initialCurrency: w.currency,
+    initialCurrency: w.currency == 'SYP' ? 'SYP' : 'USD',
     verifiedOverride: verifiedOverride,
   );
   if (result == null || !context.mounted) return;
 
   final amount = result.amount;
+  if (amount.isNaN || amount <= 0) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('أدخل مبلغاً صحيحاً', style: ts(14))),
+    );
+    return;
+  }
+  if (!incoming) {
+    final available = w.balances[result.currency] ?? 0;
+    if (amount > available) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('الرصيد غير كافٍ', style: ts(14))),
+      );
+      return;
+    }
+    final confirmed = await _showSendConfirmation(
+      context,
+      name: name.trim(),
+      amount: amount,
+      currency: result.currency,
+      note: result.note,
+    );
+    if (!confirmed || !context.mounted) return;
+  }
+
   final err = incoming
       ? w.receive(name.trim(), amount, currency: result.currency, note: result.note)
       : w.send(name.trim(), amount, currency: result.currency, note: result.note);
