@@ -2763,7 +2763,7 @@ Future<void> startTransferFlow(
       keyboard: TextInputType.name,
       showVerifiedOption: !incoming,
     );
-    if (res == null || res.recipientName.trim().isEmpty) return;
+    if (res == null || res.name.trim().isEmpty) return;
     name = res.name;
     verifiedOverride = res.verified;
   }
