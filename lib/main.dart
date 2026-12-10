@@ -2519,8 +2519,6 @@ class _TransferSuccessInfoRow extends StatelessWidget {
   }
 }
 
-class _TransferSuccessInfoBadgeUnused {}
-
 /// إشعار الاستقبال يبقى منفصلاً؛ شاشة النجاح التي طلبها المستخدم خاصة بالإرسال.
 void _showReceiveSuccessBanner(BuildContext context) {
   final messenger = ScaffoldMessenger.of(context);
