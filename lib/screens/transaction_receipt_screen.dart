@@ -77,11 +77,7 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
       if (!mounted) return;
       await Share.shareXFiles([XFile(file.path, mimeType: 'image/png')], text: widget.operationType);
     } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذّر تجهيز صورة الإيصال للمشاركة')),
-        );
-      }
+      // Keep receipt sharing failures silent; do not show a snackbar.
     } finally {
       if (mounted) setState(() => _sharing = false);
     }

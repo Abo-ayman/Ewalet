@@ -243,10 +243,10 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Transform.rotate(
               angle: rotateIcon ? math.pi : 0,
-              child: Icon(icon, color: color, size: s(64)),
+              child: Icon(icon, color: color, size: s(70.4)),
             ),
             SizedBox(height: s(8)),
-            Text(label, style: TextStyle(fontFamily: 'Tajawal', fontSize: s(36), color: color)),
+            Text(label, style: TextStyle(fontFamily: 'Tajawal', fontSize: s(39.6), color: color, fontWeight: FontWeight.w500)),
           ],
         ),
       ),
