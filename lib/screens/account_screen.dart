@@ -13,7 +13,50 @@ class AccountScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = WalletScope.of(context);
-    const me = WalletStore.me;
+    final me = store.currentUser;
+
+    Future<void> editDemoName() async {
+      final controller = TextEditingController(text: me.name);
+      final updatedName = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            backgroundColor: AppColors.surface,
+            title: const Text('تعديل الاسم',
+                style: TextStyle(color: AppColors.textPrimary)),
+            content: TextField(
+              controller: controller,
+              autofocus: true,
+              maxLength: 40,
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: const InputDecoration(
+                hintText: 'أدخل الاسم الجديد',
+                hintStyle: TextStyle(color: AppColors.textMuted),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('إلغاء'),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+                child: const Text('حفظ'),
+              ),
+            ],
+          ),
+        ),
+      );
+      controller.dispose();
+      if (!context.mounted || updatedName == null) return;
+      if (updatedName.trim().isEmpty) {
+        showAppSnack(context, 'الاسم لا يمكن أن يكون فارغاً');
+        return;
+      }
+      store.updateCurrentUserName(updatedName);
+      showAppSnack(context, 'تم تحديث الاسم');
+    }
     final sent = store.transfers.where((t) => t.isOutgoing).length;
     final received = store.transfers.length - sent;
 
@@ -26,29 +69,35 @@ class AccountScreen extends StatelessWidget {
           const SizedBox(height: 24),
 
           // الصورة + الاسم + رقم الحساب
-          Center(
-            child: Container(
-              width: 110,
-              height: 110,
-              decoration: BoxDecoration(
-                color: AppColors.avatarBg,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.primary, width: 2),
+          GestureDetector(
+            onLongPress: editDemoName,
+            child: Center(
+              child: Container(
+                width: 110,
+                height: 110,
+                decoration: BoxDecoration(
+                  color: AppColors.avatarBg,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.primary, width: 2),
+                ),
+                child: const Icon(Icons.person_rounded,
+                    color: AppColors.primary, size: 70),
               ),
-              child: const Icon(Icons.person_rounded,
-                  color: AppColors.primary, size: 70),
             ),
           ),
           const SizedBox(height: 16),
-          Center(
-            child: VerifiedName(
-              name: me.name,
-              verified: me.verified,
-              iconSize: 26,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
+          GestureDetector(
+            onLongPress: editDemoName,
+            child: Center(
+              child: VerifiedName(
+                name: me.name,
+                verified: me.verified,
+                iconSize: 26,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
