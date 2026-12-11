@@ -102,12 +102,12 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
               child: Row(children: [
                 IconButton(
                   padding: EdgeInsets.zero, constraints: const BoxConstraints(),
-                  icon: const Icon(Icons.arrow_back_ios, color: textPrimary, size: 22),
+                  icon: const Icon(Icons.arrow_back_ios, color: TransactionReceiptScreen.textPrimary, size: 22),
                   onPressed: widget.onBack ?? () => Navigator.maybePop(context),
                 ),
                 const SizedBox(width: 14),
                 const Text('العملية', style: TextStyle(fontFamily: 'Tajawal',
-                  color: textPrimary, fontSize: 22, fontWeight: FontWeight.bold)),
+                  color: TransactionReceiptScreen.textPrimary, fontSize: 22, fontWeight: FontWeight.bold)),
               ]),
             ),
             Expanded(
@@ -120,8 +120,8 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
                     child: Container(
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        color: cardColor, borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: cardBorderColor),
+                        color: TransactionReceiptScreen.cardColor, borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: TransactionReceiptScreen.cardBorderColor),
                       ),
                       child: Stack(alignment: Alignment.center, children: [
                         IgnorePointer(child: Opacity(opacity: 0.075,
@@ -136,11 +136,11 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
                                 Image.asset('assets/images/logo.png', width: 29, height: 29, fit: BoxFit.contain),
                                 const SizedBox(width: 10),
                                 const Text('ShamCash', style: TextStyle(fontFamily: 'Tajawal',
-                                  color: textPrimary, fontSize: 19, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
+                                  color: TransactionReceiptScreen.textPrimary, fontSize: 19, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
                               ]),
                             ),
                             const SizedBox(height: 18),
-                            const Divider(color: dividerColor, height: 1, thickness: 1),
+                            const Divider(color: TransactionReceiptScreen.dividerColor, height: 1, thickness: 1),
                             const SizedBox(height: 20),
                             _ReceiptRow(label: 'العملية', value: widget.operationType),
                             const SizedBox(height: 18),
@@ -161,18 +161,18 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
                             _ReceiptRow(label: 'الملاحظة', value: emptyNote ? '-' : note,
                               mono: emptyNote, multiline: !emptyNote),
                             const SizedBox(height: 20),
-                            const Divider(color: dividerColor, height: 1, thickness: 1),
+                            const Divider(color: TransactionReceiptScreen.dividerColor, height: 1, thickness: 1),
                             const SizedBox(height: 14),
                             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                               const Flexible(child: Text('تم الإنشاء عبر شام كاش',
-                                style: TextStyle(fontFamily: 'Tajawal', color: textSecondary,
+                                style: TextStyle(fontFamily: 'Tajawal', color: TransactionReceiptScreen.textSecondary,
                                   fontSize: 12, fontWeight: FontWeight.w500))),
                               const SizedBox(width: 8),
                               Flexible(child: Directionality(
                                 textDirection: TextDirection.ltr,
                                 child: Text(widget.createdDate, textAlign: TextAlign.left,
                                   style: const TextStyle(fontFamily: 'IBMPlexMono',
-                                    color: textSecondary, fontSize: 10, fontWeight: FontWeight.w500)),
+                                    color: TransactionReceiptScreen.textSecondary, fontSize: 10, fontWeight: FontWeight.w500)),
                               )),
                             ]),
                           ]),
@@ -188,13 +188,13 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
               child: SizedBox(
                 height: 52, width: double.infinity,
                 child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(backgroundColor: primaryButtonColor,
-                    foregroundColor: textPrimary, elevation: 0,
+                  style: ElevatedButton.styleFrom(backgroundColor: TransactionReceiptScreen.primaryButtonColor,
+                    foregroundColor: TransactionReceiptScreen.textPrimary, elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                   onPressed: _sharing ? null : _shareReceipt,
                   icon: _sharing
                     ? const SizedBox(width: 18, height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: textPrimary))
+                        child: CircularProgressIndicator(strokeWidth: 2, color: TransactionReceiptScreen.textPrimary))
                     : const Icon(Icons.share_rounded, size: 19),
                   label: Text(_sharing ? 'جارٍ تجهيز الإيصال...' : 'مشاركة الإيصال',
                     style: const TextStyle(fontFamily: 'Tajawal', fontSize: 16, fontWeight: FontWeight.bold)),
