@@ -110,7 +110,7 @@ class _TransferSheetState extends State<TransferSheet> {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 26,
+              fontSize: 18,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -139,7 +139,7 @@ class _TransferSheetState extends State<TransferSheet> {
               iconSize: 26,
               style: const TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: 24,
+                fontSize: 18,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -153,7 +153,7 @@ class _TransferSheetState extends State<TransferSheet> {
               textDirection: TextDirection.ltr,
               style: const TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 20,
+                fontSize: 16,
                 letterSpacing: 1.5,
                 fontWeight: FontWeight.w500,
               ),
@@ -172,7 +172,7 @@ class _TransferSheetState extends State<TransferSheet> {
           const SizedBox(height: 10),
           Text(
             'الرصيد المتاح: ${Fmt.amount(store.balanceOf(_currency))} ${_currency.symbol}',
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 15),
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 14),
           ),
           const SizedBox(height: 20),
 
@@ -219,7 +219,7 @@ class _TransferSheetState extends State<TransferSheet> {
                 const Text(
                   'إخفاء الهوية',
                   style:
-                      TextStyle(color: AppColors.textSecondary, fontSize: 18),
+                      TextStyle(color: AppColors.textSecondary, fontSize: 16),
                 ),
               ],
             ),
