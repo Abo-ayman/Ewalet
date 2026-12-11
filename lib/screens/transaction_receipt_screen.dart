@@ -102,7 +102,7 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
                   onPressed: widget.onBack ?? () => Navigator.maybePop(context),
                 ),
                 const SizedBox(width: 14),
-                const Text('العملية', style: TextStyle(fontFamily: 'Tajawal',
+                const Text('العملية', textAlign: TextAlign.left, style: TextStyle(fontFamily: 'Tajawal',
                   color: TransactionReceiptScreen.textPrimary, fontSize: 22, fontWeight: FontWeight.bold)),
               ]),
             ),
@@ -160,7 +160,7 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
                             const Divider(color: TransactionReceiptScreen.dividerColor, height: 1, thickness: 1),
                             const SizedBox(height: 13),
                             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                              const Flexible(child: Text('تم الإنشاء عبر شام كاش',
+                              const Flexible(child: Text('تم الإنشاء عبر شام كاش', textAlign: TextAlign.left,
                                 style: TextStyle(fontFamily: 'Tajawal', color: TransactionReceiptScreen.textSecondary,
                                   fontSize: 12, fontWeight: FontWeight.w400))),
                               const SizedBox(width: 8),
@@ -213,12 +213,12 @@ class _ReceiptRow extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: multiline ? CrossAxisAlignment.start : CrossAxisAlignment.center,
     children: [
-      SizedBox(width: 104, child: Text(label, style: const TextStyle(fontFamily: 'Tajawal',
+      SizedBox(width: 104, child: Text(label, textAlign: TextAlign.left, style: const TextStyle(fontFamily: 'Tajawal',
         color: TransactionReceiptScreen.textSecondary, fontSize: 13, fontWeight: FontWeight.w400))),
       const SizedBox(width: 8),
       Expanded(child: Directionality(
         textDirection: mono ? TextDirection.ltr : TextDirection.rtl,
-        child: Text(value, textAlign: mono ? TextAlign.left : TextAlign.right, softWrap: true,
+        child: Text(value, textAlign: TextAlign.left, softWrap: true,
           style: mono
             ? const TextStyle(fontFamily: 'FakeReceipt', color: TransactionReceiptScreen.textPrimary,
                 fontSize: 13, fontWeight: FontWeight.w400, height: 1.5)
