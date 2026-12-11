@@ -160,7 +160,7 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
                             const Divider(color: TransactionReceiptScreen.dividerColor, height: 1, thickness: 1),
                             const SizedBox(height: 13),
                             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                              const Flexible(child: Text('تم الإنشاء عبر شام كاش', textAlign: TextAlign.left,
+                              const Flexible(child: Text('تم الإنشاء عبر شام كاش',
                                 style: TextStyle(fontFamily: 'Tajawal', color: TransactionReceiptScreen.textSecondary,
                                   fontSize: 12, fontWeight: FontWeight.w400))),
                               const SizedBox(width: 8),
@@ -213,7 +213,7 @@ class _ReceiptRow extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: multiline ? CrossAxisAlignment.start : CrossAxisAlignment.center,
     children: [
-      SizedBox(width: 104, child: Text(label, textAlign: TextAlign.left, style: const TextStyle(fontFamily: 'Tajawal',
+      SizedBox(width: 104, child: Text(label, textAlign: TextAlign.right, style: const TextStyle(fontFamily: 'Tajawal',
         color: TransactionReceiptScreen.textSecondary, fontSize: 13, fontWeight: FontWeight.w400))),
       const SizedBox(width: 8),
       Expanded(child: Directionality(
