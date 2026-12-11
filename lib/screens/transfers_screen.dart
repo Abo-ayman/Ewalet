@@ -84,11 +84,11 @@ class _TransfersScreenState extends State<TransfersScreen> {
       child: Column(
         children: [
           const Padding(
-            padding: EdgeInsets.fromLTRB(18, 16, 18, 0),
-            child: TopBar(),
+            padding: EdgeInsets.fromLTRB(18, 12, 18, 0),
+            child: TopBar(iconSize: 45),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 24, 16, 16),
+            padding: const EdgeInsets.fromLTRB(24, 18, 16, 12),
             child: Row(
               children: [
                 const Icon(Icons.info_outline_rounded,
@@ -123,9 +123,9 @@ class _TransfersScreenState extends State<TransfersScreen> {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 140),
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 140),
                     itemCount: list.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
                     // نستخدم context الشاشة (وليس context العنصر) في التنقل
                     itemBuilder: (_, i) {
                       final t = list[i];
@@ -174,7 +174,7 @@ class _TransferCard extends StatelessWidget {
         onTap: onTap,
         onLongPress: onLongPress,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Row(
             children: [
               // يمين: الاسم والمبلغ
@@ -192,7 +192,7 @@ class _TransferCard extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     Text(
                       '$sign ${Fmt.amount(transfer.amount)} ${transfer.currency.symbol}',
                       style: TextStyle(
@@ -218,7 +218,7 @@ class _TransferCard extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 12),
                   Text(
                     Fmt.dateTime(transfer.date),
                     textDirection: TextDirection.ltr,
