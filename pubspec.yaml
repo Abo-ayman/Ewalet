@@ -2,10 +2,8 @@ name: sham_cash
 description: Experimental Flutter wallet (mock data only).
 publish_to: 'none'
 version: 1.0.0+1
-
 environment:
   sdk: '>=3.0.0 <4.0.0'
-
 dependencies:
   flutter:
     sdk: flutter
@@ -13,29 +11,22 @@ dependencies:
     sdk: flutter
   shared_preferences: ^2.2.3
   mobile_scanner: ^5.2.3
-  # الوصل PDF ومشاركته (واتساب وغيره)
   pdf: ^3.11.1
   path_provider: ^2.1.4
   share_plus: ^10.1.4
   google_fonts: ^6.2.1
   iconsax_flutter: ^1.0.1
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
-
 flutter:
   uses-material-design: true
-
   assets:
     - assets/images/arrow.png
     - assets/images/logo.png
     - assets/images/logo_watermark.png
     - assets/images/app_icon.png
-
-  # نعرّف فقط الأوزان المستخدمة فعلاً (400 / 500 / 600 / 700) — أي ملف خط ناقص
-  # أو باسم مختلف (Linux حسّاس لحالة الأحرف) يُفشل البناء كله.
   fonts:
     - family: Tajawal
       fonts:
@@ -47,3 +38,7 @@ flutter:
           weight: 600
         - asset: assets/fonts/Tajawal-Bold.ttf
           weight: 700
+    - family: IBMPlexMono
+      fonts:
+        - asset: assets/fonts/IBMPlexMono-Medium.ttf
+          weight: 500
