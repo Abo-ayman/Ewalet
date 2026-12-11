@@ -84,11 +84,11 @@ class _TransfersScreenState extends State<TransfersScreen> {
       child: Column(
         children: [
           const Padding(
-            padding: EdgeInsets.fromLTRB(18, 12, 18, 0),
+            padding: EdgeInsets.fromLTRB(18, 10, 18, 0),
             child: TopBar(iconSize: 45),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 18, 16, 12),
+            padding: const EdgeInsets.fromLTRB(24, 12, 16, 8),
             child: Row(
               children: [
                 const Icon(Icons.info_outline_rounded,
@@ -102,6 +102,12 @@ class _TransfersScreenState extends State<TransfersScreen> {
                 ),
                 TextButton(
                   onPressed: _pickFilter,
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.compact,
+                  ),
                   child: Text(
                     _filter == _Filter.all ? 'متقدم' : _filter.label,
                     style: const TextStyle(
@@ -123,7 +129,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                     ),
                   )
                 : ListView.separated(
-                    clipBehavior: Clip.none,
+                    clipBehavior: Clip.hardEdge,
                     padding: const EdgeInsets.fromLTRB(0, 0, 0, 140),
                     itemCount: list.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
@@ -131,7 +137,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                     itemBuilder: (_, i) {
                       final t = list[i];
                       return Transform.scale(
-                        scaleX: 1.15,
+                        scaleX: 1.10,
                         child: _TransferCard(
                         transfer: t,
                         onTap: () => WalletFlows.openAccount(
