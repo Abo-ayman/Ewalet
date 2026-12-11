@@ -49,7 +49,7 @@ class ConfirmTransactionDialog extends StatelessWidget {
         insetPadding: const EdgeInsets.symmetric(horizontal: 18),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 23.8, 24, 20.4),
+          padding: const EdgeInsets.fromLTRB(19.2, 22.4, 19.2, 19.2),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -61,12 +61,12 @@ class ConfirmTransactionDialog extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 23.8),
+              const SizedBox(height: 22.4),
 
               // صندوق التفاصيل
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(15.3),
+                padding: const EdgeInsets.all(14.4),
                 decoration: BoxDecoration(
                   color: AppColors.input,
                   borderRadius: BorderRadius.circular(22),
@@ -75,19 +75,19 @@ class ConfirmTransactionDialog extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _DetailRow(label: 'المبلغ:', value: amount),
-                    const SizedBox(height: 11.9),
+                    const SizedBox(height: 11.2),
                     _DetailRow(label: 'العملة:', value: currency),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 11.2),
                     _DetailRow(label: 'اسم الحساب:', value: accountName),
                   ],
                 ),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 22.4),
 
               // تأكيد
               SizedBox(
                 width: double.infinity,
-                height: 47.6,
+                height: 56,
                 child: ElevatedButton(
                   onPressed: onConfirm,
                   style: ElevatedButton.styleFrom(
