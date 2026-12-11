@@ -87,7 +87,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                       senderName: t.anonymous && t.isOutgoing ? 'مرسل مجهول' : sender.name,
                       senderAccountLast4: last4(sender.accountNumber),
                       recipientName: recipient.name, recipientAccountLast4: last4(recipient.accountNumber),
-                      amountText: '${Fmt.amount(t.amount)} ${t.currency.symbol}',
+                      amountText: '${t.currency.code} ${Fmt.amount(t.amount)}',
                       note: t.note?.trim().isNotEmpty == true ? t.note!.trim() : '-',
                       createdDate: Fmt.dateTime(t.date),
                     )));
