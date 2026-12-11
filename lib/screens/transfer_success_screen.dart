@@ -143,8 +143,9 @@ class TransferSuccessScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                const Spacer(),
                 Padding(
-                  padding: const EdgeInsets.only(top: 8, bottom: 24),
+                  padding: const EdgeInsets.only(top: 8, bottom: 12),
                   child: PrimaryButton(
                     label: 'مشاركة الإيصال',
                     onPressed: () => _shareReceipt(context),
