@@ -97,139 +97,171 @@ class _TransferSheetState extends State<TransferSheet> {
   @override
   Widget build(BuildContext context) {
     final store = WalletScope.of(context);
-    final a = widget.account;
+    final account = widget.account;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // نافذة التحويل مباشرة، دون نافذة استعراض حساب منفصلة
-          const Text(
-            'تحويل أموال',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // الصورة الرمزية
-          Center(
-            child: Container(
-              width: 64,
-              height: 64,
-              decoration: const BoxDecoration(
-                color: AppColors.avatarBg,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.person_rounded,
-                  color: AppColors.primary, size: 42),
-            ),
-          ),
-          const SizedBox(height: 18),
-
-          // الاسم + علامة التوثيق
-          Center(
-            child: VerifiedName(
-              name: a.name,
-              verified: a.verified,
-              iconSize: 26,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // رقم الحساب المخفي
-          Center(
-            child: Text(
-              a.maskedNumber,
-              textDirection: TextDirection.ltr,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 16,
-                letterSpacing: 1.5,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // العملة
-          CurrencySelector(
-            value: _currency,
-            onChanged: (c) => setState(() {
-              _currency = c;
-              _amountError = null;
-            }),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'الرصيد المتاح: ${Fmt.amount(store.balanceOf(_currency))} ${_currency.symbol}',
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 14),
-          ),
-          const SizedBox(height: 10),
-
-          // المبلغ
-          AppTextField(
-            label: 'المبلغ المحول',
-            hint: 'أدخل المبلغ',
-            controller: _amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            errorText: _amountError,
-            textInputAction: TextInputAction.next,
-            onChanged: (_) {
-              if (_amountError != null) setState(() => _amountError = null);
-            },
-          ),
-          const SizedBox(height: 10),
-
-          // الملاحظة
-          AppTextField(
-            label: 'ملاحظة',
-            hint: 'اكتب ملاحظة',
-            controller: _note,
-            keyboardType: TextInputType.multiline,
-            minLines: 1,
-            maxLines: 1,
-          ),
-          const SizedBox(height: 10),
-
-          // إخفاء الهوية
-          InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => setState(() => _anonymous = !_anonymous),
-            child: Row(
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+        decoration: const BoxDecoration(
+          color: Color(0xFF1E2230),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Checkbox(
-                  value: _anonymous,
-                  onChanged: (v) => setState(() => _anonymous = v ?? false),
-                  activeColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.textMuted, width: 2),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
+                const Text('تحويل أموال', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                Container(
+                  width: 40, height: 40,
+                  decoration: BoxDecoration(color: const Color(0xFF333747), borderRadius: BorderRadius.circular(12)),
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(Icons.info_outline, color: Colors.white, size: 22),
+                    onPressed: () => showAppSnack(context, 'راجع اسم المستلم ورقم حسابه قبل إرسال الحوالة'),
                   ),
-                ),
-                const Text(
-                  'إخفاء الهوية',
-                  style:
-                      TextStyle(color: AppColors.textSecondary, fontSize: 16),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 8),
-
-          PrimaryButton(label: 'إرسال', onPressed: _submit, height: 50),
-        ],
+            const SizedBox(height: 12),
+            Center(
+              child: Container(
+                width: 72, height: 72,
+                decoration: const BoxDecoration(color: Color(0xFF2B3245), shape: BoxShape.circle),
+                child: const Icon(Icons.person, color: Color(0xFF6C8CD5), size: 40),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Center(
+              child: VerifiedName(
+                name: account.name,
+                verified: account.verified,
+                iconSize: 20,
+                style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                '**** **** **** ${account.accountNumber.substring(account.accountNumber.length - 4)}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Color(0xFFD0D4E0), fontSize: 14, letterSpacing: 1.5, fontWeight: FontWeight.w500),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(child: _TransferCurrencyButton(
+                  label: 'ليرة سورية',
+                  selected: _currency == Currency.syp,
+                  onTap: () => setState(() { _currency = Currency.syp; _amountError = null; }),
+                )),
+                const SizedBox(width: 12),
+                Expanded(child: _TransferCurrencyButton(
+                  label: 'دولار أمريكي',
+                  selected: _currency == Currency.usd,
+                  onTap: () => setState(() { _currency = Currency.usd; _amountError = null; }),
+                )),
+              ],
+            ),
+            const SizedBox(height: 14),
+            const Text('المبلغ المحول', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 7),
+            SizedBox(
+              height: 48,
+              child: TextField(
+                controller: _amount,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                onChanged: (_) { if (_amountError != null) setState(() => _amountError = null); },
+                style: const TextStyle(color: Colors.white, fontSize: 15),
+                decoration: InputDecoration(
+                  hintText: 'أدخل المبلغ',
+                  hintStyle: const TextStyle(color: Color(0xFF8E93A6), fontSize: 14),
+                  errorText: _amountError,
+                  filled: true,
+                  fillColor: const Color(0xFF333747),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF6C8CD5), width: 1.3)),
+                ),
+              ),
+            ),
+            if (_amountError == null) ...[
+              const SizedBox(height: 5),
+              Text(
+                'الرصيد المتاح: ${Fmt.amount(store.balanceOf(_currency))} ${_currency.symbol}',
+                style: const TextStyle(color: Color(0xFF8E93A6), fontSize: 12),
+              ),
+            ],
+            const SizedBox(height: 10),
+            const Text('ملاحظة', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 7),
+            SizedBox(
+              height: 78,
+              child: TextField(
+                controller: _note,
+                maxLines: 3,
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+                decoration: InputDecoration(
+                  hintText: 'اكتب ملاحظة',
+                  hintStyle: const TextStyle(color: Color(0xFF8E93A6), fontSize: 14),
+                  filled: true,
+                  fillColor: const Color(0xFF333747),
+                  contentPadding: const EdgeInsets.all(13),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF6C8CD5), width: 1.3)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 50,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF6C8CD5),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: _submit,
+                child: const Text('إرسال', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
+
+class _TransferCurrencyButton extends StatelessWidget {
+  const _TransferCurrencyButton({required this.label, required this.selected, required this.onTap});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 46,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF6C8CD5) : const Color(0xFF333747),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(color: selected ? Colors.white : const Color(0xFFB5BAC9), fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
+}
+
