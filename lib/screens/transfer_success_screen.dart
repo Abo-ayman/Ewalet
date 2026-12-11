@@ -19,6 +19,9 @@ class TransferSuccessScreen extends StatelessWidget {
   bool get _out => transfer.isOutgoing;
   String get _recipientName => transfer.name;
   String get _amountText => '${transfer.currency.code} ${Fmt.amount(transfer.amount)}';
+  String get _successAmountText => transfer.currency.code == 'USD'
+      ? '\$ ${Fmt.amount(transfer.amount)}'
+      : _amountText;
   String get _note => transfer.note ?? '—';
   String _last4(String s) => s.length <= 4 ? s : s.substring(s.length - 4);
 
@@ -76,7 +79,7 @@ class TransferSuccessScreen extends StatelessWidget {
                 child: Column(children: [
                   _DetailRow(label: _out ? 'اسم المستلم:' : 'اسم المرسل:', value: _recipientName),
                   const SizedBox(height: 24),
-                  _DetailRow(label: 'المبلغ:', value: _amountText, isLtrValue: true),
+                  _DetailRow(label: 'المبلغ:', value: _successAmountText, isLtrValue: true),
                   const SizedBox(height: 24),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     const Text('الملاحظة:', style: TextStyle(fontFamily: 'Tajawal', color: textLabel,
