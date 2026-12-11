@@ -1,0 +1,8 @@
+<svg xmlns="http://w3.org" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- السهم الدائري باتجاه عقارب الساعة -->
+  <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+  <polyline points="21 3 21 8 16 8" />
+  
+  <!-- الرقم 5 في المنتصف -->
+  <path d="M14.5 9.5h-4v2.5h2.5a2 2 0 0 1 0 4h-2.5" />
+</svg>

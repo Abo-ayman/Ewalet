@@ -16,6 +16,7 @@ dependencies:
   share_plus: ^10.1.4
   google_fonts: ^6.2.1
   iconsax_flutter: ^1.0.1
+  flutter_svg: ^2.0.10+1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -27,6 +28,7 @@ flutter:
     - assets/images/logo.png
     - assets/images/logo_watermark.png
     - assets/images/app_icon.png
+    - assets/icons/transfer.svg
   fonts:
     - family: FakeReceipt
       fonts:

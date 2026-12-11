@@ -110,9 +110,9 @@ class _TransferCard extends StatelessWidget {
     final sign = transfer.isOutgoing ? '–' : '+';
     return Material(
       color: AppColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: const BorderSide(color: AppColors.surfaceBorder)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19.2), side: const BorderSide(color: AppColors.surfaceBorder)),
       child: InkWell(
-        borderRadius: BorderRadius.circular(24), onTap: onTap, onLongPress: onLongPress,
+        borderRadius: BorderRadius.circular(19.2), onTap: onTap, onLongPress: onLongPress,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: Row(children: [

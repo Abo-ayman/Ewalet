@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/app_colors.dart';
 import '../widgets/common_widgets.dart';
@@ -22,7 +23,7 @@ class _MainShellState extends State<MainShell> {
 
   static const _items = [
     _NavItem(icon: Iconsax.home_2, label: 'الرئيسية'),
-    _NavItem(icon: Iconsax.money_change, label: 'التحويلات'),
+    _NavItem(icon: null, label: 'التحويلات'),
     _NavItem(icon: Iconsax.card, label: 'الخدمات'),
     _NavItem(icon: Iconsax.user, label: 'حسابي'),
   ];
@@ -85,7 +86,7 @@ class _MainShellState extends State<MainShell> {
 
 class _NavItem {
   const _NavItem({required this.icon, required this.label});
-  final IconData icon;
+  final IconData? icon;
   final String label;
 }
 
@@ -112,7 +113,14 @@ class _NavButton extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(item.icon, color: color, size: 25),
+            item.icon == null
+                ? SvgPicture.asset(
+                    'assets/icons/transfer.svg',
+                    width: 25,
+                    height: 25,
+                    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+                  )
+                : Icon(item.icon, color: color, size: 25),
             const SizedBox(height: 4),
             Text(item.label, maxLines: 1, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w600)),
           ],
