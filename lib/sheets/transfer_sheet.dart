@@ -18,6 +18,7 @@ Future<Transfer?> showTransferSheet(
   return showAppSheet<Transfer>(
     context,
     (_) => TransferSheet(account: account, initialCurrency: initialCurrency),
+    heightFactor: 0.6,
   );
 }
 
