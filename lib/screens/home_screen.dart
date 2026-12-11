@@ -267,8 +267,12 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Row(
           children: [
             Expanded(
-              child: Text(transfer.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: s(42), color: AppColors.textPrimary)),
+              child: VerifiedName(
+                name: transfer.name,
+                verified: transfer.account.verified,
+                iconSize: s(34),
+                style: TextStyle(fontFamily: 'Tajawal', fontSize: s(42), color: AppColors.textPrimary),
+              ),
             ),
             Row(
               textDirection: TextDirection.ltr,
