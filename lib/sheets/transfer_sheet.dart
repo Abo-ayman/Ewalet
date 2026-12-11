@@ -173,7 +173,7 @@ class _TransferSheetState extends State<TransferSheet> {
             const Text('المبلغ المحول', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 7),
             SizedBox(
-              height: 48,
+              height: _amountError == null ? 48 : 68,
               child: TextField(
                 controller: _amount,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -202,7 +202,7 @@ class _TransferSheetState extends State<TransferSheet> {
             const Text('ملاحظة', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 7),
             SizedBox(
-              height: 78,
+              height: 96,
               child: TextField(
                 controller: _note,
                 maxLines: 3,
