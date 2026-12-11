@@ -137,7 +137,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                     itemBuilder: (_, i) {
                       final t = list[i];
                       return Transform.scale(
-                        scaleX: 1.10,
+                        scaleX: 0.80,
                         child: _TransferCard(
                         transfer: t,
                         onTap: () => WalletFlows.openAccount(
