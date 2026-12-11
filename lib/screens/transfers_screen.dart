@@ -40,7 +40,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
             'تصفية الحوالات',
             style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 22,
+              fontSize: 18,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -106,7 +106,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                     _filter == _Filter.all ? 'متقدم' : _filter.label,
                     style: const TextStyle(
                       color: AppColors.primaryLight,
-                      fontSize: 20,
+                      fontSize: 17,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -188,7 +188,7 @@ class _TransferCard extends StatelessWidget {
                       iconSize: 18,
                       style: const TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 19,
+                        fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -197,7 +197,7 @@ class _TransferCard extends StatelessWidget {
                       '$sign ${Fmt.amount(transfer.amount)} ${transfer.currency.symbol}',
                       style: TextStyle(
                         color: color,
-                        fontSize: 24,
+                        fontSize: 18,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -214,7 +214,7 @@ class _TransferCard extends StatelessWidget {
                     textDirection: TextDirection.ltr,
                     style: const TextStyle(
                       color: AppColors.textSecondary,
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -224,7 +224,7 @@ class _TransferCard extends StatelessWidget {
                     textDirection: TextDirection.ltr,
                     style: const TextStyle(
                       color: AppColors.textSecondary,
-                      fontSize: 15,
+                      fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
