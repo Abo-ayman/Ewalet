@@ -136,17 +136,17 @@ class _TransfersScreenState extends State<TransfersScreen> {
                     // نستخدم context الشاشة (وليس context العنصر) في التنقل
                     itemBuilder: (_, i) {
                       final t = list[i];
-                      return Transform.scale(
-                        scaleX: 0.80,
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: _TransferCard(
-                        transfer: t,
-                        onTap: () => WalletFlows.openAccount(
-                          context,
-                          t.account,
-                          currency: t.currency,
+                          transfer: t,
+                          onTap: () => WalletFlows.openAccount(
+                            context,
+                            t.account,
+                            currency: t.currency,
+                          ),
+                          onLongPress: () => WalletFlows.openReceipt(context, t),
                         ),
-                        onLongPress: () => WalletFlows.openReceipt(context, t),
-                      ),
                       );
                     },
                   ),
