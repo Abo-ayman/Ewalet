@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   shared_preferences: ^2.2.3
   mobile_scanner: ^5.2.3
   # الوصل PDF ومشاركته (واتساب وغيره)
