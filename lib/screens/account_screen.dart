@@ -47,7 +47,7 @@ class AccountScreen extends StatelessWidget {
               iconSize: 26,
               style: const TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: 24,
+                fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -62,7 +62,7 @@ class AccountScreen extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   style: const TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 18,
+                    fontSize: 16,
                     letterSpacing: 1.2,
                   ),
                 ),
@@ -181,7 +181,7 @@ class _StatCard extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 15),
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 14),
           ),
           const SizedBox(height: 8),
           Text(
@@ -190,7 +190,7 @@ class _StatCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: valueColor,
-              fontSize: 22,
+              fontSize: 18,
               fontWeight: FontWeight.w700,
             ),
           ),
