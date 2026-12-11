@@ -123,7 +123,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 140),
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 140),
                     itemCount: list.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     // نستخدم context الشاشة (وليس context العنصر) في التنقل
@@ -218,7 +218,7 @@ class _TransferCard extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   Text(
                     Fmt.dateTime(transfer.date),
                     textDirection: TextDirection.ltr,
