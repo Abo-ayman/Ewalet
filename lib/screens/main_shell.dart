@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../core/app_colors.dart';
 import '../widgets/common_widgets.dart';
@@ -7,7 +8,6 @@ import 'home_screen.dart';
 import 'services_screen.dart';
 import 'transfers_screen.dart';
 
-/// الهيكل الرئيسي: 4 تبويبات + زر المسح الدائري في المنتصف.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -20,12 +20,11 @@ class _MainShellState extends State<MainShell> {
 
   void _go(int i) => setState(() => _index = i);
 
-  // الترتيب من اليمين لليسار بسبب RTL
   static const _items = [
-    _NavItem(icon: Icons.home_outlined, label: 'الرئيسية'),
-    _NavItem(icon: Icons.currency_exchange_rounded, label: 'التحويلات'),
-    _NavItem(icon: Icons.credit_card_rounded, label: 'الخدمات'),
-    _NavItem(icon: Icons.person_outline_rounded, label: 'حسابي'),
+    _NavItem(icon: Iconsax.home_2, label: 'الرئيسية'),
+    _NavItem(icon: Iconsax.money_change, label: 'التحويلات'),
+    _NavItem(icon: Iconsax.card, label: 'الخدمات'),
+    _NavItem(icon: Iconsax.user, label: 'حسابي'),
   ];
 
   @override
@@ -41,24 +40,23 @@ class _MainShellState extends State<MainShell> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: AppColors.background,
-        extendBody: true, // المحتوى يمر تحت الشريط كما في التصميم
+        extendBody: true,
         body: IndexedStack(index: _index, children: pages),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         floatingActionButton: SizedBox(
-          width: 92,
-          height: 92,
+          width: 76,
+          height: 76,
           child: FloatingActionButton(
             onPressed: () => showAppSnack(context, 'ماسح رمز QR — قريباً'),
             backgroundColor: AppColors.primary,
             elevation: 0,
             shape: const CircleBorder(),
-            child: const Icon(Icons.qr_code_scanner_rounded,
-                size: 40, color: Colors.white),
+            child: const Icon(Iconsax.scan, size: 34, color: Colors.white),
           ),
         ),
         bottomNavigationBar: Container(
           decoration: const BoxDecoration(
-            color: AppColors.navBar,
+            color: Color(0xFF171A26),
             borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
           ),
           padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
@@ -67,7 +65,7 @@ class _MainShellState extends State<MainShell> {
             child: Row(
               children: [
                 for (var i = 0; i < _items.length; i++) ...[
-                  if (i == 2) const SizedBox(width: 84), // مكان زر المسح
+                  if (i == 2) const SizedBox(width: 70),
                   Expanded(
                     child: _NavButton(
                       item: _items[i],
@@ -92,11 +90,7 @@ class _NavItem {
 }
 
 class _NavButton extends StatelessWidget {
-  const _NavButton({
-    required this.item,
-    required this.selected,
-    required this.onTap,
-  });
+  const _NavButton({required this.item, required this.selected, required this.onTap});
 
   final _NavItem item;
   final bool selected;
@@ -112,23 +106,15 @@ class _NavButton extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? AppColors.navSelectedBg : Colors.transparent,
+          color: selected ? Colors.white10 : Colors.transparent,
           borderRadius: BorderRadius.circular(28),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(item.icon, color: color, size: 30),
+            Icon(item.icon, color: color, size: 26),
             const SizedBox(height: 4),
-            Text(
-              item.label,
-              maxLines: 1,
-              style: TextStyle(
-                color: color,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            Text(item.label, maxLines: 1, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w600)),
           ],
         ),
       ),
