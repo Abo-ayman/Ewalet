@@ -37,7 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final scale = context._s;
     final dy = pad.top - scale(107);
     final topHeight = scale(1385) + dy;
-    final recent = store.transfers.where((t) => t.currency == _currency).take(6).toList();
+    final recent = store.transfers.take(6).toList();
 
     return Stack(
       children: [
