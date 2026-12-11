@@ -18,7 +18,7 @@ Future<Transfer?> showTransferSheet(
   return showAppSheet<Transfer>(
     context,
     (_) => TransferSheet(account: account, initialCurrency: initialCurrency),
-    heightFactor: 0.6,
+    heightFactor: 0.88,
   );
 }
 
@@ -99,8 +99,8 @@ class _TransferSheetState extends State<TransferSheet> {
     final store = WalletScope.of(context);
     final a = widget.account;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(22, 22, 22, 24),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,19 +115,19 @@ class _TransferSheetState extends State<TransferSheet> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 8),
 
           // الصورة الرمزية
           Center(
             child: Container(
-              width: 100,
-              height: 100,
+              width: 64,
+              height: 64,
               decoration: const BoxDecoration(
                 color: AppColors.avatarBg,
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.person_rounded,
-                  color: AppColors.primary, size: 64),
+                  color: AppColors.primary, size: 42),
             ),
           ),
           const SizedBox(height: 18),
@@ -160,7 +160,7 @@ class _TransferSheetState extends State<TransferSheet> {
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
 
           // العملة
           CurrencySelector(
@@ -175,7 +175,7 @@ class _TransferSheetState extends State<TransferSheet> {
             'الرصيد المتاح: ${Fmt.amount(store.balanceOf(_currency))} ${_currency.symbol}',
             style: const TextStyle(color: AppColors.textMuted, fontSize: 14),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 10),
 
           // المبلغ
           AppTextField(
@@ -189,7 +189,7 @@ class _TransferSheetState extends State<TransferSheet> {
               if (_amountError != null) setState(() => _amountError = null);
             },
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
 
           // الملاحظة
           AppTextField(
@@ -197,8 +197,8 @@ class _TransferSheetState extends State<TransferSheet> {
             hint: 'اكتب ملاحظة',
             controller: _note,
             keyboardType: TextInputType.multiline,
-            minLines: 4,
-            maxLines: 4,
+            minLines: 1,
+            maxLines: 1,
           ),
           const SizedBox(height: 10),
 
@@ -225,9 +225,9 @@ class _TransferSheetState extends State<TransferSheet> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
 
-          PrimaryButton(label: 'إرسال', onPressed: _submit),
+          PrimaryButton(label: 'إرسال', onPressed: _submit, height: 50),
         ],
       ),
     );
