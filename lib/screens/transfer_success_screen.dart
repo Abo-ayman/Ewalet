@@ -18,7 +18,7 @@ class TransferSuccessScreen extends StatelessWidget {
   static const Color textLabel = Color(0xFFB5BAC9);
   bool get _out => transfer.isOutgoing;
   String get _recipientName => transfer.name;
-  String get _amountText => '${Fmt.amount(transfer.amount)} ${transfer.currency.symbol}';
+  String get _amountText => '${transfer.currency.code} ${Fmt.amount(transfer.amount)}';
   String get _note => transfer.note ?? '—';
   String _last4(String s) => s.length <= 4 ? s : s.substring(s.length - 4);
 
