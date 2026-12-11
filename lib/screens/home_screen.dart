@@ -282,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               textDirection: TextDirection.ltr,
               children: [
-                Icon(transfer.isOutgoing ? Iconsax.arrow_up_3 : Iconsax.arrow_down, color: color, size: s(42)),
+                Icon(transfer.isOutgoing ? Icons.upload_rounded : Icons.download_rounded, color: color, size: s(42)),
                 SizedBox(width: s(16)),
                 Text('${transfer.currency.code} ${Fmt.amount(transfer.amount)}',
                     textDirection: TextDirection.ltr,
