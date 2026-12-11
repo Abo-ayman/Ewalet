@@ -6,14 +6,16 @@ import 'data/sample_data.dart';
 import 'screens/main_shell.dart';
 import 'state/wallet_store.dart';
 
-void main() {
-  // مخزن واحد لكل التطبيق — يحمل الأرصدة والحوالات
-  final store = WalletStore(
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // استعادة الأرصدة والحوالات المحفوظة قبل إنشاء واجهة التطبيق.
+  final store = await WalletStore.load(
     initialBalances: sampleBalances,
     initialTransfers: buildSampleTransfers(),
   );
 
-  // WalletScope فوق MaterialApp حتى تصل البيانات لكل الشاشات والنوافذ
+  // WalletScope فوق MaterialApp حتى تصل البيانات لكل الشاشات والنوافذ.
   runApp(WalletScope(store: store, child: const WalletApp()));
 }
 
