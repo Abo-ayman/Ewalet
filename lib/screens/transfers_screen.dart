@@ -123,13 +123,16 @@ class _TransfersScreenState extends State<TransfersScreen> {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 140),
+                    clipBehavior: Clip.none,
+                    padding: const EdgeInsets.fromLTRB(0, 0, 0, 140),
                     itemCount: list.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     // نستخدم context الشاشة (وليس context العنصر) في التنقل
                     itemBuilder: (_, i) {
                       final t = list[i];
-                      return _TransferCard(
+                      return Transform.scale(
+                        scaleX: 1.15,
+                        child: _TransferCard(
                         transfer: t,
                         onTap: () => WalletFlows.openAccount(
                           context,
@@ -137,6 +140,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                           currency: t.currency,
                         ),
                         onLongPress: () => WalletFlows.openReceipt(context, t),
+                      ),
                       );
                     },
                   ),
@@ -174,7 +178,7 @@ class _TransferCard extends StatelessWidget {
         onTap: onTap,
         onLongPress: onLongPress,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: Row(
             children: [
               // يمين: الاسم والمبلغ
