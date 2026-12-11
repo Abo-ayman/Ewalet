@@ -57,7 +57,7 @@ class ConfirmTransactionDialog extends StatelessWidget {
                 'تأكيد العملية',
                 style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 22,
+                  fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -100,7 +100,7 @@ class ConfirmTransactionDialog extends StatelessWidget {
                   ),
                   child: const Text(
                     'تأكيد',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -121,7 +121,7 @@ class ConfirmTransactionDialog extends StatelessWidget {
                   ),
                   child: const Text(
                     'إلغاء',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -147,7 +147,7 @@ class _DetailRow extends StatelessWidget {
           label,
           style: const TextStyle(
             color: AppColors.textPrimary,
-            fontSize: 18,
+            fontSize: 16,
             fontWeight: FontWeight.w500,
           ),
         ),
