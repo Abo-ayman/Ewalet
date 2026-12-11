@@ -41,14 +41,14 @@ class ServicesScreen extends StatelessWidget {
             'الخدمات',
             style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 28,
+              fontSize: 18,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 6),
           const Text(
             'كل خدمات محفظتك في مكان واحد',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 16),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 14),
           ),
           const SizedBox(height: 24),
           const _SectionTitle('الخدمات المالية'),
@@ -74,7 +74,7 @@ class _SectionTitle extends StatelessWidget {
         text,
         style: const TextStyle(
           color: AppColors.textPrimary,
-          fontSize: 20,
+          fontSize: 17,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -124,7 +124,7 @@ class _ServicesGrid extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 15,
+                        fontSize: 14,
                       ),
                     ),
                   ],
