@@ -163,7 +163,7 @@ class PrimaryButton extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
       ),
     );
@@ -208,7 +208,7 @@ class AppTextField extends StatelessWidget {
             label!,
             style: const TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 20,
+              fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -223,11 +223,11 @@ class AppTextField extends StatelessWidget {
           onChanged: onChanged,
           textInputAction: textInputAction,
           cursorColor: AppColors.primaryLight,
-          style: const TextStyle(color: AppColors.textPrimary, fontSize: 18),
+          style: const TextStyle(color: AppColors.textPrimary, fontSize: 16),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle:
-                const TextStyle(color: AppColors.textMuted, fontSize: 18),
+                const TextStyle(color: AppColors.textMuted, fontSize: 16),
             errorText: errorText,
             filled: true,
             fillColor: AppColors.input,
@@ -280,7 +280,7 @@ class CurrencySelector extends StatelessWidget {
                   c.fullName,
                   style: TextStyle(
                     color: value == c ? Colors.white : AppColors.textMuted,
-                    fontSize: 19,
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
