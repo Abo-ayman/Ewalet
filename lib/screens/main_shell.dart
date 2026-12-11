@@ -60,7 +60,7 @@ class _MainShellState extends State<MainShell> {
             color: Color(0xFF171A26),
             borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
           ),
-          padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+          padding: const EdgeInsets.fromLTRB(8, 9, 8, 9),
           child: SafeArea(
             top: false,
             child: Row(
@@ -105,7 +105,7 @@ class _NavButton extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 8.5),
+        padding: const EdgeInsets.symmetric(vertical: 7.65),
         decoration: BoxDecoration(
           color: selected ? Colors.white10 : Colors.transparent,
           borderRadius: BorderRadius.circular(28),
