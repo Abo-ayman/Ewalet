@@ -67,7 +67,7 @@ class TransferSuccessScreen extends StatelessWidget {
                           'نجحت!',
                           style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 30,
+                            fontSize: 22,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -79,7 +79,7 @@ class TransferSuccessScreen extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 28,
+                            fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -199,7 +199,7 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final valueStyle = TextStyle(
       color: AppColors.textSecondary,
-      fontSize: 18,
+      fontSize: 16,
       height: 1.5,
       fontWeight: bold ? FontWeight.w600 : FontWeight.w500,
     );
@@ -211,7 +211,7 @@ class _InfoRow extends StatelessWidget {
           label,
           style: const TextStyle(
             color: AppColors.textPrimary,
-            fontSize: 18,
+            fontSize: 16,
             height: 1.5,
           ),
         ),
