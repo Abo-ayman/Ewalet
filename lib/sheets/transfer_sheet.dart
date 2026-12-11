@@ -96,7 +96,6 @@ class _TransferSheetState extends State<TransferSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final store = WalletScope.of(context);
     final account = widget.account;
 
     return Directionality(
@@ -192,13 +191,6 @@ class _TransferSheetState extends State<TransferSheet> {
                 ),
               ),
             ),
-            if (_amountError == null) ...[
-              const SizedBox(height: 5),
-              Text(
-                'الرصيد المتاح: ${Fmt.amount(store.balanceOf(_currency))} ${_currency.symbol}',
-                style: const TextStyle(color: Color(0xFF8E93A6), fontSize: 12),
-              ),
-            ],
             const SizedBox(height: 10),
             const Text('ملاحظة', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 7),
