@@ -53,7 +53,7 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
   String _masked(String account) {
     if (account.contains('*')) return account;
     final clean = account.trim();
-    return '************\${clean.length > 4 ? clean.substring(clean.length - 4) : clean}';
+    return '************${clean.length > 4 ? clean.substring(clean.length - 4) : clean}';
   }
 
   Future<void> _shareReceipt() async {
@@ -72,7 +72,7 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
       if (data == null) throw StateError('PNG encoding failed');
       final dir = await getTemporaryDirectory();
       final safeId = widget.transactionId.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
-      final file = File('\${dir.path}/sham_cash_receipt_$safeId.png');
+      final file = File('${dir.path}/sham_cash_receipt_$safeId.png');
       await file.writeAsBytes(data.buffer.asUint8List(), flush: true);
       if (!mounted) return;
       await Share.shareXFiles([XFile(file.path, mimeType: 'image/png')], text: widget.operationType);

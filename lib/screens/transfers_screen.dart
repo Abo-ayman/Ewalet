@@ -87,7 +87,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                       senderName: t.anonymous && t.isOutgoing ? 'مرسل مجهول' : sender.name,
                       senderAccountLast4: last4(sender.accountNumber),
                       recipientName: recipient.name, recipientAccountLast4: last4(recipient.accountNumber),
-                      amountText: '\${Fmt.amount(t.amount)} \${t.currency.symbol}',
+                      amountText: '${Fmt.amount(t.amount)} ${t.currency.symbol}',
                       note: t.note?.trim().isNotEmpty == true ? t.note!.trim() : '-',
                       createdDate: Fmt.dateTime(t.date),
                     )));
@@ -120,12 +120,12 @@ class _TransferCard extends StatelessWidget {
               VerifiedName(name: transfer.name, verified: transfer.account.verified, iconSize: 18,
                 style: const TextStyle(color: AppColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w500)),
               const SizedBox(height: 8),
-              Text('$sign \${Fmt.amount(transfer.amount)} \${transfer.currency.symbol}',
+              Text('$sign ${Fmt.amount(transfer.amount)} ${transfer.currency.symbol}',
                 style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.w600)),
             ])),
             const SizedBox(width: 12),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text('#\${transfer.id}', textDirection: TextDirection.ltr,
+              Text('#${transfer.id}', textDirection: TextDirection.ltr,
                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 14, fontWeight: FontWeight.w500)),
               const SizedBox(height: 8),
               Text(Fmt.dateTime(transfer.date), textDirection: TextDirection.ltr,
