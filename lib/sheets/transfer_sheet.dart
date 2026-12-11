@@ -103,13 +103,14 @@ class _TransferSheetState extends State<TransferSheet> {
       textDirection: TextDirection.rtl,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
         decoration: const BoxDecoration(
           color: Color(0xFF1E2230),
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.end,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
