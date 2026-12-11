@@ -1,24 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../core/app_colors.dart';
 import '../models/transfer_model.dart';
 import '../widgets/common_widgets.dart';
 
-/// شاشة "نجحت!" — تظهر بعد إرسال الحوالة، وتُستخدم أيضاً كإيصال
-/// عند الضغط المطوّل على أي حوالة.
+/// شاشة نجاح الحوالة، وتُستخدم أيضاً لعرض الإيصال عند الضغط المطوّل.
 class TransferSuccessScreen extends StatelessWidget {
   const TransferSuccessScreen({super.key, required this.transfer});
 
   final Transfer transfer;
 
+  static const Color bgColor = Color(0xFF1A1E29);
+  static const Color cardColor = Color(0xFF232937);
+  static const Color cardBorderColor = Color(0xFF2D3446);
+  static const Color primaryButtonColor = Color(0xFF6B8DD6);
+  static const Color successCircleOuter = Color(0xFF263B42);
+  static const Color successCircleBorder = Color(0xFF334C54);
+  static const Color successCheckColor = Color(0xFF388E83);
+  static const Color textPrimary = Color(0xFFFFFFFF);
+  static const Color textLabel = Color(0xFFB5BAC9);
+
   bool get _out => transfer.isOutgoing;
+
+  String get _recipientName => transfer.name;
+
+  String get _amountText =>
+      '${Fmt.amount(transfer.amount)} ${transfer.currency.symbol}';
+
+  String get _note => transfer.note ?? '—';
 
   String get _receiptText {
     final lines = <String>[
       _out ? 'إيصال حوالة مُرسلة' : 'إيصال حوالة مُستلمة',
-      '${_out ? 'اسم المستلم' : 'اسم المرسل'}: ${transfer.name}',
-      'المبلغ: ${Fmt.amount(transfer.amount)} ${transfer.currency.code}',
+      '${_out ? 'اسم المستلم' : 'اسم المرسل'}: $_recipientName',
+      'المبلغ: $_amountText',
       'رقم العملية: #${transfer.id}',
       'التاريخ: ${Fmt.dateTime(transfer.date)}',
       if (transfer.note != null) 'الملاحظة: ${transfer.note}',
@@ -26,8 +41,6 @@ class TransferSuccessScreen extends StatelessWidget {
     return lines.join('\n');
   }
 
-  /// "مشاركة الإيصال" — حالياً ينسخ نص الإيصال.
-  /// لاحقاً يمكنك استخدام حزمة share_plus لفتح قائمة المشاركة.
   Future<void> _shareReceipt(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: _receiptText));
     if (!context.mounted) return;
@@ -36,120 +49,159 @@ class TransferSuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const gap = SizedBox(height: 12);
-
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: bgColor,
         body: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Align(
-                  alignment: AlignmentDirectional.centerStart,
+                  alignment: Alignment.centerRight,
                   child: IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                    color: AppColors.textPrimary,
-                    iconSize: 26,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    icon: const Icon(
+                      Icons.arrow_back_ios,
+                      color: textPrimary,
+                      size: 22,
+                    ),
+                    onPressed: () => Navigator.maybePop(context),
                   ),
                 ),
-                // Keep the success summary within roughly the upper half of the screen.
+                const SizedBox(height: 24),
                 Expanded(
                   child: SingleChildScrollView(
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const SizedBox(height: 4),
-                        const _SuccessBadge(),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'نجحت!',
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
+                        Center(
+                          child: Container(
+                            width: 112,
+                            height: 112,
+                            decoration: BoxDecoration(
+                              color: successCircleOuter,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: successCircleBorder,
+                                width: 2,
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.check_rounded,
+                              color: successCheckColor,
+                              size: 62,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 22),
+                        const Text(
+                          'نجحت!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: textPrimary,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
                         Text(
                           _out
                               ? 'تم إرسال الحوالة بنجاح!'
                               : 'تم استلام الحوالة بنجاح!',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 16,
+                            color: textPrimary,
+                            fontSize: 19,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 12),
-
-                        // بطاقة التفاصيل
+                        const SizedBox(height: 30),
                         Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 22,
+                          ),
                           decoration: BoxDecoration(
-                            color: AppColors.receiptCard,
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: AppColors.receiptBorder),
+                            color: cardColor,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: cardBorderColor,
+                              width: 1,
+                            ),
                           ),
                           child: Column(
                             children: [
-                              _InfoRow(
+                              _DetailRow(
                                 label: _out ? 'اسم المستلم:' : 'اسم المرسل:',
-                                value: transfer.name,
-                                bold: true,
-                                verified: transfer.account.verified,
+                                value: _recipientName,
                               ),
-                              gap,
-                              _InfoRow(
+                              const SizedBox(height: 24),
+                              _DetailRow(
                                 label: 'المبلغ:',
-                                value:
-                                    '${transfer.currency.symbol} ${Fmt.amount(transfer.amount)}',
-                                bold: true,
-                                ltr: true,
+                                value: _amountText,
+                                isLtrValue: true,
                               ),
-                              gap,
-                              _InfoRow(
-                                label: 'رقم العملية:',
-                                value: '#${transfer.id}',
-                                ltr: true,
+                              const SizedBox(height: 24),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'الملاحظة:',
+                                    style: TextStyle(
+                                      color: textLabel,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      _note,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        color: textPrimary,
+                                        fontSize: 15,
+                                        height: 1.5,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              gap,
-                              _InfoRow(
-                                label: 'التاريخ:',
-                                value: Fmt.dateTime(transfer.date),
-                                ltr: true,
-                              ),
-                              if (transfer.note != null) ...[
-                                gap,
-                                _InfoRow(
-                                  label: 'الملاحظة:',
-                                  value: transfer.note!,
-                                ),
-                              ],
-                              if (transfer.anonymous) ...[
-                                gap,
-                                const _InfoRow(label: 'الهوية:', value: 'مخفية'),
-                              ],
                             ],
                           ),
                         ),
-                        const SizedBox(height: 8),
                       ],
                     ),
                   ),
                 ),
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.only(top: 8, bottom: 12),
-                  child: PrimaryButton(
-                    label: 'مشاركة الإيصال',
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 52,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryButtonColor,
+                      foregroundColor: textPrimary,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                     onPressed: () => _shareReceipt(context),
+                    child: const Text(
+                      'مشاركة الايصال',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
+                const SizedBox(height: 8),
               ],
             ),
           ),
@@ -159,76 +211,43 @@ class TransferSuccessScreen extends StatelessWidget {
   }
 }
 
-class _SuccessBadge extends StatelessWidget {
-  const _SuccessBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 120,
-      height: 120,
-      decoration: BoxDecoration(
-        color: AppColors.successFill,
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.successAccent, width: 2),
-      ),
-      child: const Icon(
-        Icons.check_rounded,
-        color: AppColors.successAccent,
-        size: 80,
-      ),
-    );
-  }
-}
-
-/// سطر (عنوان : قيمة) — القيمة على الطرف الأيسر كما في التصميم.
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.label,
-    required this.value,
-    this.bold = false,
-    this.ltr = false,
-    this.verified = false,
-  });
-
+class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
-  final bool bold;
-  final bool ltr;
-  final bool verified;
+  final bool isLtrValue;
+
+  const _DetailRow({
+    required this.label,
+    required this.value,
+    this.isLtrValue = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final valueStyle = TextStyle(
-      color: AppColors.textSecondary,
-      fontSize: 16,
-      height: 1.5,
-      fontWeight: bold ? FontWeight.w600 : FontWeight.w500,
-    );
-
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           label,
           style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 16,
-            height: 1.5,
+            color: TransferSuccessScreen.textLabel,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(width: 24),
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: verified
-                ? VerifiedName(name: value, verified: true, style: valueStyle)
-                : Text(
-                    value,
-                    textAlign: TextAlign.left,
-                    textDirection: ltr ? TextDirection.ltr : null,
-                    style: valueStyle,
-                  ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Directionality(
+            textDirection: isLtrValue ? TextDirection.ltr : TextDirection.rtl,
+            child: Text(
+              value,
+              textAlign: TextAlign.left,
+              style: const TextStyle(
+                color: TransferSuccessScreen.textPrimary,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ),
       ],
