@@ -92,67 +92,6 @@ class _TransferSheetState extends State<TransferSheet> {
     Navigator.of(context).pop(transfer);
   }
 
-  void _showAccountInfo() {
-    final a = widget.account;
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          backgroundColor: AppColors.dialog,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: const Text(
-            'معلومات الحساب',
-            style: TextStyle(color: AppColors.textPrimary),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _infoLine('الاسم', a.name),
-              _infoLine('رقم الحساب', a.formattedNumber, ltr: true),
-              _infoLine('الحالة', a.verified ? 'حساب موثّق' : 'غير موثّق'),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text(
-                'إغلاق',
-                style: TextStyle(color: AppColors.primaryLight, fontSize: 17),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _infoLine(String label, String value, {bool ltr = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Text(
-            '$label: ',
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 16),
-          ),
-          Flexible(
-            child: Text(
-              value,
-              textDirection: ltr ? TextDirection.ltr : null,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -165,34 +104,15 @@ class _TransferSheetState extends State<TransferSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // العنوان + زر المعلومات
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'تحويل أموال',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              Material(
-                color: AppColors.input,
-                borderRadius: BorderRadius.circular(18),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: _showAccountInfo,
-                  child: const SizedBox(
-                    width: 60,
-                    height: 60,
-                    child: Icon(Icons.info_outline_rounded,
-                        color: Colors.white, size: 32),
-                  ),
-                ),
-              ),
-            ],
+          // نافذة التحويل مباشرة، دون نافذة استعراض حساب منفصلة
+          const Text(
+            'تحويل أموال',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 26,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 18),
 
