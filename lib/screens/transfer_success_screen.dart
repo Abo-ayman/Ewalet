@@ -56,6 +56,7 @@ class TransferSuccessScreen extends StatelessWidget {
                     iconSize: 26,
                   ),
                 ),
+                // Keep the success summary within roughly the upper half of the screen.
                 SizedBox(
                   height: MediaQuery.of(context).size.height * 0.42,
                   child: SingleChildScrollView(
