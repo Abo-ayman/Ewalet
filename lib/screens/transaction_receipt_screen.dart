@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -171,7 +172,7 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
                               Flexible(child: Directionality(
                                 textDirection: TextDirection.ltr,
                                 child: Text(widget.createdDate, textAlign: TextAlign.left,
-                                  style: const TextStyle(fontFamily: 'IBMPlexMono',
+                                  style: GoogleFonts.robotoMono(
                                     color: TransactionReceiptScreen.textSecondary, fontSize: 10, fontWeight: FontWeight.w500)),
                               )),
                             ]),
@@ -223,9 +224,11 @@ class _ReceiptRow extends StatelessWidget {
       Expanded(child: Directionality(
         textDirection: mono ? TextDirection.ltr : TextDirection.rtl,
         child: Text(value, textAlign: mono ? TextAlign.left : TextAlign.right, softWrap: true,
-          style: TextStyle(fontFamily: mono ? 'IBMPlexMono' : 'Tajawal',
-            color: TransactionReceiptScreen.textPrimary, fontSize: mono ? 11.5 : 14,
-            fontWeight: FontWeight.w500, height: multiline ? 1.55 : 1.35)),
+          style: mono
+            ? GoogleFonts.robotoMono(color: TransactionReceiptScreen.textPrimary, fontSize: 11.5,
+                fontWeight: FontWeight.w500, height: multiline ? 1.55 : 1.35)
+            : TextStyle(fontFamily: 'Tajawal', color: TransactionReceiptScreen.textPrimary,
+                fontSize: 14, fontWeight: FontWeight.w500, height: multiline ? 1.55 : 1.35)),
       )),
     ],
   );
