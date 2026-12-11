@@ -18,7 +18,11 @@ void showAppSnack(BuildContext context, String message, {Color? color}) {
 }
 
 /// يفتح نافذة سفلية بتصميم التطبيق، وترتفع تلقائياً فوق الكيبورد.
-Future<T?> showAppSheet<T>(BuildContext context, WidgetBuilder builder) {
+Future<T?> showAppSheet<T>(
+  BuildContext context,
+  WidgetBuilder builder, {
+  double? heightFactor,
+}) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
@@ -32,7 +36,14 @@ Future<T?> showAppSheet<T>(BuildContext context, WidgetBuilder builder) {
       textDirection: TextDirection.rtl,
       child: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-        child: builder(ctx),
+        child: heightFactor == null
+            ? builder(ctx)
+            : SizedBox(
+                height: (MediaQuery.of(ctx).size.height -
+                        MediaQuery.viewInsetsOf(ctx).bottom) *
+                    heightFactor,
+                child: builder(ctx),
+              ),
       ),
     ),
   );
@@ -99,12 +110,14 @@ class TopBar extends StatelessWidget {
     this.onWalletTap,
     this.onNotificationsTap,
     this.notificationsBackground = AppColors.circleButton,
+    this.iconSize = 60,
   });
 
   final Widget? center;
   final VoidCallback? onWalletTap;
   final VoidCallback? onNotificationsTap;
   final Color notificationsBackground;
+  final double iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -113,12 +126,14 @@ class TopBar extends StatelessWidget {
         CircleIconButton(
           icon: Icons.account_balance_wallet_outlined,
           background: AppColors.primaryLight,
+          size: iconSize,
           onTap: onWalletTap,
         ),
         Expanded(child: Center(child: center ?? const SizedBox.shrink())),
         CircleIconButton(
           icon: Icons.notifications_none_rounded,
           background: notificationsBackground,
+          size: iconSize,
           onTap: onNotificationsTap ??
               () => showAppSnack(context, 'لا توجد إشعارات جديدة'),
         ),
