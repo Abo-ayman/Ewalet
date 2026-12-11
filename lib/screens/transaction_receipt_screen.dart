@@ -112,7 +112,7 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+                padding: const EdgeInsets.fromLTRB(0, 8, 0, 18),
                 child: RepaintBoundary(
                   key: _receiptKey,
                   child: ClipRRect(
@@ -128,7 +128,7 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
                           child: Image.asset('assets/images/logo_watermark.png',
                             width: 210, height: 210, fit: BoxFit.contain))),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
                           child: Column(mainAxisSize: MainAxisSize.min, children: [
                             Directionality(
                               textDirection: TextDirection.ltr,
@@ -136,12 +136,12 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
                                 Image.asset('assets/images/logo.png', width: 29, height: 29, fit: BoxFit.contain),
                                 const SizedBox(width: 10),
                                 const Text('ShamCash', style: TextStyle(fontFamily: 'Tajawal',
-                                  color: TransactionReceiptScreen.textPrimary, fontSize: 19, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
+                                  color: TransactionReceiptScreen.textPrimary, fontSize: 19, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
                               ]),
                             ),
-                            const SizedBox(height: 18),
+                            const SizedBox(height: 16),
                             const Divider(color: TransactionReceiptScreen.dividerColor, height: 1, thickness: 1),
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 18),
                             _ReceiptRow(label: 'العملية', value: widget.operationType),
                             const SizedBox(height: 18),
                             _ReceiptRow(label: 'رقم العملية', value: widget.transactionId, mono: true),
@@ -162,17 +162,17 @@ class _TransactionReceiptScreenState extends State<TransactionReceiptScreen> {
                               mono: emptyNote, multiline: !emptyNote),
                             const SizedBox(height: 20),
                             const Divider(color: TransactionReceiptScreen.dividerColor, height: 1, thickness: 1),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 13),
                             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                               const Flexible(child: Text('تم الإنشاء عبر شام كاش',
                                 style: TextStyle(fontFamily: 'Tajawal', color: TransactionReceiptScreen.textSecondary,
-                                  fontSize: 12, fontWeight: FontWeight.w500))),
+                                  fontSize: 12, fontWeight: FontWeight.w400))),
                               const SizedBox(width: 8),
                               Flexible(child: Directionality(
                                 textDirection: TextDirection.ltr,
                                 child: Text(widget.createdDate, textAlign: TextAlign.left,
                                   style: const TextStyle(fontFamily: 'FakeReceipt',
-                                    color: TransactionReceiptScreen.textSecondary, fontSize: 10, fontWeight: FontWeight.w500)),
+                                    color: TransactionReceiptScreen.textSecondary, fontSize: 10, fontWeight: FontWeight.w400)),
                               )),
                             ]),
                           ]),
@@ -218,7 +218,7 @@ class _ReceiptRow extends StatelessWidget {
     crossAxisAlignment: multiline ? CrossAxisAlignment.start : CrossAxisAlignment.center,
     children: [
       SizedBox(width: 104, child: Text(label, style: const TextStyle(fontFamily: 'Tajawal',
-        color: TransactionReceiptScreen.textSecondary, fontSize: 13, fontWeight: FontWeight.w500))),
+        color: TransactionReceiptScreen.textSecondary, fontSize: 13, fontWeight: FontWeight.w400))),
       const SizedBox(width: 8),
       Expanded(child: Directionality(
         textDirection: mono ? TextDirection.ltr : TextDirection.rtl,
@@ -227,7 +227,7 @@ class _ReceiptRow extends StatelessWidget {
             ? const TextStyle(fontFamily: 'FakeReceipt', color: TransactionReceiptScreen.textPrimary,
                 fontSize: 13, fontWeight: FontWeight.w400, height: 1.5)
             : TextStyle(fontFamily: 'Tajawal', color: TransactionReceiptScreen.textPrimary,
-                fontSize: 14, fontWeight: FontWeight.w500, height: multiline ? 1.55 : 1.35)),
+                fontSize: 14, fontWeight: FontWeight.w400, height: multiline ? 1.55 : 1.35)),
       )),
     ],
   );
