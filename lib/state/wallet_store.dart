@@ -69,20 +69,21 @@ class WalletStore extends ChangeNotifier {
         }
       }
 
-      return WalletStore(
+      final store = WalletStore(
         initialBalances: initialBalances,
         initialTransfers: initialTransfers,
         preferences: prefs,
         initialName: (data['myName'] as String?)?.trim().isNotEmpty == true
             ? (data['myName'] as String).trim()
             : me.name,
-      )
-        .._balances
-          ..clear()
-          ..addAll(savedBalances)
-        .._transfers
-          ..clear()
-          ..addAll(savedTransfers);
+      );
+      store._balances
+        ..clear()
+        ..addAll(savedBalances);
+      store._transfers
+        ..clear()
+        ..addAll(savedTransfers);
+      return store;
     } catch (_) {
       // ملف تالف أو إصدار قديم: لا نوقف تشغيل التطبيق.
       return WalletStore(
