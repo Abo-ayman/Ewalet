@@ -41,7 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         Positioned.fill(
           child: ListView.builder(
-            padding: EdgeInsets.fromLTRB(scale(37), topHeight + scale(20), scale(37), scale(45)),
+            padding: EdgeInsets.fromLTRB(scale(37), topHeight + scale(20), scale(37), scale(245) + pad.bottom + scale(30)),
             itemCount: recent.length,
             itemBuilder: (context, index) => _transferTile(recent[index]),
           ),
