@@ -36,7 +36,7 @@ class TransferSuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const gap = SizedBox(height: 28);
+    const gap = SizedBox(height: 12);
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -56,13 +56,14 @@ class TransferSuccessScreen extends StatelessWidget {
                     iconSize: 26,
                   ),
                 ),
-                Expanded(
+                SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.42,
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 4),
                         const _SuccessBadge(),
-                        const SizedBox(height: 32),
+                        const SizedBox(height: 10),
                         const Text(
                           'نجحت!',
                           style: TextStyle(
@@ -71,7 +72,7 @@ class TransferSuccessScreen extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 6),
                         Text(
                           _out
                               ? 'تم إرسال الحوالة بنجاح!'
@@ -83,12 +84,12 @@ class TransferSuccessScreen extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 36),
+                        const SizedBox(height: 12),
 
                         // بطاقة التفاصيل
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.fromLTRB(22, 26, 22, 30),
+                          padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
                           decoration: BoxDecoration(
                             color: AppColors.receiptCard,
                             borderRadius: BorderRadius.circular(22),
@@ -136,7 +137,7 @@ class TransferSuccessScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 8),
                       ],
                     ),
                   ),
@@ -163,8 +164,8 @@ class _SuccessBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 150,
-      height: 150,
+      width: 120,
+      height: 120,
       decoration: BoxDecoration(
         color: AppColors.successFill,
         shape: BoxShape.circle,
@@ -173,7 +174,7 @@ class _SuccessBadge extends StatelessWidget {
       child: const Icon(
         Icons.check_rounded,
         color: AppColors.successAccent,
-        size: 100,
+        size: 80,
       ),
     );
   }
