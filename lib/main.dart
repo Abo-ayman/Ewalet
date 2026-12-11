@@ -42,7 +42,16 @@ class WalletApp extends StatelessWidget {
           seedColor: AppColors.primary,
           brightness: Brightness.dark,
         ),
-        // fontFamily: 'Alexandria', // فعّلها بعد إضافة الخط في pubspec.yaml
+        fontFamily: 'Tajawal',
+        textTheme: const TextTheme(
+          bodyLarge: TextStyle(fontSize: 16),
+          bodyMedium: TextStyle(fontSize: 16),
+          bodySmall: TextStyle(fontSize: 14),
+          titleLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+          titleMedium: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          titleSmall: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          labelLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
       ),
       home: const MainShell(),
     );
