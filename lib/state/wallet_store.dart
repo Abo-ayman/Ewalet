@@ -12,7 +12,7 @@ class WalletStore extends ChangeNotifier {
   WalletStore({
     required Map<Currency, double> initialBalances,
     List<Transfer> initialTransfers = const [],
-    String initialName = me.name,
+    String initialName = 'المستخدم التجريبي',
     SharedPreferences? preferences,
   })  : _initialBalances = Map.of(initialBalances),
         _initialTransfers = List.of(initialTransfers),
