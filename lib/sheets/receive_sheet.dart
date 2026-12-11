@@ -78,7 +78,7 @@ class _ReceiveSheetState extends State<ReceiveSheet> {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 26,
+              fontSize: 18,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -86,7 +86,7 @@ class _ReceiveSheetState extends State<ReceiveSheet> {
           const Text(
             'وضع تجريبي: سيُضاف المبلغ إلى رصيدك مباشرة',
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textMuted, fontSize: 15),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 14),
           ),
           const SizedBox(height: 24),
           AppTextField(
