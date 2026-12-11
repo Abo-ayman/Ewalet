@@ -28,6 +28,10 @@ flutter:
     - assets/images/logo_watermark.png
     - assets/images/app_icon.png
   fonts:
+    - family: FakeReceipt
+      fonts:
+        - asset: assets/fonts/FakeReceipt.ttf
+          weight: 400
     - family: Tajawal
       fonts:
         - asset: assets/fonts/Tajawal-Regular.ttf

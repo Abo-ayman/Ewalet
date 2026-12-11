@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
@@ -144,8 +146,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Spacer(),
                 Row(
                   children: [
-                    _action(Iconsax.directbox_receive, _tr('استلام', 'Receive'), AppColors.incoming,
-                        () => WalletFlows.receive(context, currency: _currency)),
+                    _action(Iconsax.send_2, _tr('استلام', 'Receive'), AppColors.incoming,
+                        () => WalletFlows.receive(context, currency: _currency), rotateIcon: true),
                     SizedBox(width: s(50)),
                     _action(Iconsax.send_2, _tr('إرسال', 'Send'), AppColors.outgoing,
                         () => WalletFlows.send(context, currency: _currency)),
@@ -224,7 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _action(IconData icon, String label, Color color, VoidCallback onTap) {
+  Widget _action(IconData icon, String label, Color color, VoidCallback onTap, {bool rotateIcon = false}) {
     final s = context._s;
     return Expanded(
       child: OutlinedButton(
@@ -239,7 +241,10 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: color, size: s(64)),
+            Transform.rotate(
+              angle: rotateIcon ? math.pi : 0,
+              child: Icon(icon, color: color, size: s(64)),
+            ),
             SizedBox(height: s(8)),
             Text(label, style: TextStyle(fontFamily: 'Tajawal', fontSize: s(36), color: color)),
           ],
