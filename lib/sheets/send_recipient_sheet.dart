@@ -49,7 +49,7 @@ class _SendRecipientSheetState extends State<SendRecipientSheet> {
           const SheetHandle(),
           const Text(
             'اسم المستقبل',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 18),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
           ),
           const SizedBox(height: 4),
 
@@ -64,14 +64,14 @@ class _SendRecipientSheetState extends State<SendRecipientSheet> {
             cursorColor: AppColors.primaryLight,
             style: const TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 30,
+              fontSize: 20,
               fontWeight: FontWeight.w600,
             ),
             decoration: InputDecoration(
               hintText: 'أدخل الاسم',
               hintStyle: TextStyle(
                 color: AppColors.textMuted.withOpacity(0.6),
-                fontSize: 30,
+                fontSize: 20,
                 fontWeight: FontWeight.w600,
               ),
               border: InputBorder.none,
@@ -103,7 +103,7 @@ class _SendRecipientSheetState extends State<SendRecipientSheet> {
                         'إضافة علامة التوثيق',
                         style: TextStyle(
                           color: AppColors.textPrimary,
-                          fontSize: 19,
+                          fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
