@@ -1,5 +1,10 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../models/transfer_model.dart';
 import '../widgets/common_widgets.dart';
@@ -9,6 +14,8 @@ class TransferSuccessScreen extends StatelessWidget {
   const TransferSuccessScreen({super.key, required this.transfer});
 
   final Transfer transfer;
+
+  final GlobalKey _receiptKey = GlobalKey();
 
   static const Color bgColor = Color(0xFF1A1E29);
   static const Color cardColor = Color(0xFF232937);
@@ -42,9 +49,37 @@ class TransferSuccessScreen extends StatelessWidget {
   }
 
   Future<void> _shareReceipt(BuildContext context) async {
-    await Clipboard.setData(ClipboardData(text: _receiptText));
-    if (!context.mounted) return;
-    showAppSnack(context, 'تم نسخ الإيصال، يمكنك لصقه في أي محادثة');
+    try {
+      final renderObject =
+          _receiptKey.currentContext?.findRenderObject();
+      if (renderObject is! RenderRepaintBoundary) {
+        showAppSnack(context, 'تعذّر تجهيز صورة الإيصال');
+        return;
+      }
+
+      final image = await renderObject.toImage(pixelRatio: 3);
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      if (byteData == null) {
+        showAppSnack(context, 'تعذّر إنشاء صورة الإيصال');
+        return;
+      }
+
+      final directory = await getTemporaryDirectory();
+      final safeId = transfer.id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+      final file = File('${directory.path}/sham_cash_receipt_$safeId.png');
+      await file.writeAsBytes(byteData.buffer.asUint8List(), flush: true);
+
+      if (!context.mounted) return;
+      await Share.shareXFiles(
+        [XFile(file.path, mimeType: 'image/png')],
+        text: _out ? 'إيصال حوالة مرسلة' : 'إيصال حوالة مستلمة',
+      );
+    } catch (_) {
+      if (context.mounted) {
+        showAppSnack(context, 'حدث خطأ أثناء تجهيز الإيصال للمشاركة');
+      }
+    }
   }
 
   @override
@@ -75,7 +110,9 @@ class TransferSuccessScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 Expanded(
                   child: SingleChildScrollView(
-                    child: Column(
+                    child: RepaintBoundary(
+                      key: _receiptKey,
+                      child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Center(
@@ -176,6 +213,7 @@ class TransferSuccessScreen extends StatelessWidget {
                           ),
                         ),
                       ],
+                      ),
                     ),
                   ),
                 ),
