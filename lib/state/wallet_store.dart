@@ -25,6 +25,7 @@ class WalletStore extends ChangeNotifier {
   final Map<Currency, double> _balances;
   final List<Transfer> _transfers;
   final Random _random = Random();
+  String _myName = me.name;
 
   /// حساب المستخدم نفسه (بيانات وهمية).
   static const Account me = Account(
@@ -32,6 +33,19 @@ class WalletStore extends ChangeNotifier {
     accountNumber: '4512873390126524',
     verified: true,
   );
+
+  Account get currentUser => Account(
+        name: _myName,
+        accountNumber: me.accountNumber,
+        verified: me.verified,
+      );
+
+  void updateCurrentUserName(String name) {
+    final value = name.trim();
+    if (value.isEmpty || value == _myName) return;
+    _myName = value;
+    notifyListeners();
+  }
 
   // ---------------- القراءة ----------------
 
@@ -103,6 +117,7 @@ class WalletStore extends ChangeNotifier {
 
   /// يرجع كل شيء للبيانات التجريبية الأولى.
   void reset() {
+    _myName = me.name;
     _balances
       ..clear()
       ..addAll(_initialBalances);
