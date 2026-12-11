@@ -115,10 +115,14 @@ class _DetailRow extends StatelessWidget {
       Text(label, style: const TextStyle(fontFamily: 'Tajawal',
         color: TransferSuccessScreen.textLabel, fontSize: 15, fontWeight: FontWeight.w500)),
       const SizedBox(width: 12),
-      Flexible(child: Directionality(
-        textDirection: isLtrValue ? TextDirection.ltr : TextDirection.rtl,
-        child: Text(value, textAlign: TextAlign.left, style: const TextStyle(fontFamily: 'Tajawal',
-          color: TransferSuccessScreen.textPrimary, fontSize: 15, fontWeight: FontWeight.w600)),
+      Expanded(child: Align(
+        alignment: Alignment.centerLeft,
+        child: Directionality(
+          textDirection: isLtrValue ? TextDirection.ltr : TextDirection.rtl,
+          child: Text(value, textAlign: TextAlign.left, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontFamily: 'Tajawal',
+              color: TransferSuccessScreen.textPrimary, fontSize: 15, fontWeight: FontWeight.w600)),
+        ),
       )),
     ],
   );
