@@ -80,6 +80,13 @@ class _TransferSheetState extends State<TransferSheet> {
     _busy = false;
     if (confirmed != true || !mounted) return;
 
+    // وضع التقييد يمنع تنفيذ العملية بعد خطوة التأكيد.
+    if (store.restrictedMode) {
+      store.markRestrictedAttempt();
+      Navigator.of(context).pop();
+      return;
+    }
+
     // 3) تنفيذ الحوالة وإرجاعها
     final note = _note.text.trim();
     final transfer = store.send(
