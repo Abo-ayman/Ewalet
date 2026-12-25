@@ -13,7 +13,8 @@ enum _Filter {
 }
 
 class TransfersScreen extends StatefulWidget {
-  const TransfersScreen({super.key});
+  const TransfersScreen({super.key, this.onRestricted});
+  final VoidCallback? onRestricted;
   @override
   State<TransfersScreen> createState() => _TransfersScreenState();
 }
@@ -75,7 +76,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: _TransferCard(
                   transfer: t,
-                  onTap: () => WalletFlows.openAccount(context, t.account, currency: t.currency),
+                  onTap: () => WalletFlows.openAccount(context, t.account, currency: t.currency, onRestricted: widget.onRestricted),
                   onLongPress: () {
                     final me = WalletScope.read(context).currentUser;
                     final sender = t.isOutgoing ? me : t.account;
