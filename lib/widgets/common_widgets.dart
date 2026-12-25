@@ -4,13 +4,14 @@ import '../core/app_colors.dart';
 import '../models/transfer_model.dart';
 
 /// رسالة سريعة أسفل الشاشة.
-void showAppSnack(BuildContext context, String message, {Color? color}) {
+void showAppSnack(BuildContext context, String message, {Color? color, Duration duration = const Duration(seconds: 4)}) {
   final messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(
     SnackBar(
       content: Text(message, style: const TextStyle(fontSize: 16)),
       backgroundColor: color ?? AppColors.circleButton,
+      duration: duration,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
