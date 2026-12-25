@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../models/transfer_model.dart';
 import '../screens/transfer_success_screen.dart';
+import '../state/wallet_store.dart';
 import '../sheets/receive_sheet.dart';
 import '../sheets/send_recipient_sheet.dart';
 import '../sheets/transfer_sheet.dart';
@@ -44,13 +45,15 @@ class WalletFlows {
     );
     if (!context.mounted) return;
     if (store.consumeRestrictedAttempt()) {
-      onRestricted?.call();
       showAppSnack(
         context,
         'الحساب مقيد 24 ساعة الرجاء مراسلة الدعم',
         color: Colors.red,
         duration: const Duration(seconds: 3),
       );
+      await Future<void>.delayed(const Duration(seconds: 3));
+      if (!context.mounted) return;
+      onRestricted?.call();
       return;
     }
     if (transfer == null) return;
