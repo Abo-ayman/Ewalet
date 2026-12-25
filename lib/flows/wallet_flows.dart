@@ -34,13 +34,26 @@ class WalletFlows {
     BuildContext context,
     Account account, {
     Currency currency = Currency.syp,
+    VoidCallback? onRestricted,
   }) async {
+    final store = WalletScope.read(context);
     final transfer = await showTransferSheet(
       context,
       account,
       initialCurrency: currency,
     );
-    if (transfer == null || !context.mounted) return;
+    if (!context.mounted) return;
+    if (store.consumeRestrictedAttempt()) {
+      onRestricted?.call();
+      showAppSnack(
+        context,
+        'الحساب مقيد 24 ساعة الرجاء مراسلة الدعم',
+        color: Colors.red,
+        duration: const Duration(seconds: 3),
+      );
+      return;
+    }
+    if (transfer == null) return;
     await openReceipt(context, transfer);
   }
 
