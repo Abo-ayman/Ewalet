@@ -13,12 +13,14 @@ class WalletStore extends ChangeNotifier {
     required Map<Currency, double> initialBalances,
     List<Transfer> initialTransfers = const [],
     String initialName = 'المستخدم التجريبي',
+    bool initialRestrictedMode = false,
     SharedPreferences? preferences,
   })  : _initialBalances = Map.of(initialBalances),
         _initialTransfers = List.of(initialTransfers),
         _balances = Map.of(initialBalances),
         _transfers = List.of(initialTransfers),
         _myName = initialName,
+        _restrictedMode = initialRestrictedMode,
         _preferences = preferences;
 
   final Map<Currency, double> _initialBalances;
@@ -28,6 +30,8 @@ class WalletStore extends ChangeNotifier {
   final Random _random = Random();
   final SharedPreferences? _preferences;
   String _myName;
+  bool _restrictedMode;
+  bool _restrictedAttempted = false;
 
   static const String _storageKey = 'sham_cash_wallet_data_v1';
 
@@ -73,6 +77,7 @@ class WalletStore extends ChangeNotifier {
         initialBalances: initialBalances,
         initialTransfers: initialTransfers,
         preferences: prefs,
+        initialRestrictedMode: data['restrictedMode'] as bool? ?? false,
         initialName: (data['myName'] as String?)?.trim().isNotEmpty == true
             ? (data['myName'] as String).trim()
             : me.name,
@@ -137,6 +142,7 @@ class WalletStore extends ChangeNotifier {
     final data = <String, dynamic>{
       'version': 1,
       'myName': _myName,
+      'restrictedMode': _restrictedMode,
       'balances': {
         for (final currency in Currency.values)
           currency.code: balanceOf(currency),
@@ -152,6 +158,23 @@ class WalletStore extends ChangeNotifier {
     accountNumber: '4512873390126524',
     verified: true,
   );
+
+  bool get restrictedMode => _restrictedMode;
+
+  void setRestrictedMode(bool value) {
+    if (_restrictedMode == value) return;
+    _restrictedMode = value;
+    notifyListeners();
+    unawaited(_persist());
+  }
+
+  void markRestrictedAttempt() => _restrictedAttempted = true;
+
+  bool consumeRestrictedAttempt() {
+    final attempted = _restrictedAttempted;
+    _restrictedAttempted = false;
+    return attempted;
+  }
 
   Account get currentUser => Account(
         name: _myName,
@@ -234,6 +257,7 @@ class WalletStore extends ChangeNotifier {
   /// إعادة البيانات التجريبية وحفظها كالحالة الجديدة.
   void reset() {
     _myName = me.name;
+    _restrictedMode = false;
     _balances
       ..clear()
       ..addAll(_initialBalances);
