@@ -32,7 +32,7 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       HomeScreen(onOpenTransfers: () => _go(1), onOpenServices: () => _go(2)),
-      const TransfersScreen(),
+      TransfersScreen(onRestricted: () => _go(0)),
       const ServicesScreen(),
       const AccountScreen(),
     ];
