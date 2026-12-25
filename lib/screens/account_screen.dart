@@ -169,6 +169,10 @@ class AccountScreen extends StatelessWidget {
           ),
           const SizedBox(height: 28),
 
+          // وضع التقييد
+          const _RestrictionModeTile(),
+          const SizedBox(height: 14),
+
           // الإعدادات
           _SettingsGroup(
             items: [
@@ -310,6 +314,42 @@ class _SettingsGroup extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+
+class _RestrictionModeTile extends StatelessWidget {
+  const _RestrictionModeTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final store = WalletScope.of(context);
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: const BorderSide(color: AppColors.surfaceBorder),
+      ),
+      child: SwitchListTile(
+        secondary: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: AppColors.input,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: const Icon(Icons.lock_clock_rounded, color: AppColors.outgoing, size: 24),
+        ),
+        title: const Text('وضع التقييد', style: TextStyle(color: AppColors.textPrimary, fontSize: 17)),
+        subtitle: Text(
+          store.restrictedMode ? 'مفعّل — يمنع تنفيذ الحوالات' : 'متوقف',
+          style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+        ),
+        value: store.restrictedMode,
+        activeColor: AppColors.outgoing,
+        onChanged: store.setRestrictedMode,
       ),
     );
   }
